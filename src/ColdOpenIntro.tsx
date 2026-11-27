@@ -247,7 +247,7 @@ const Hook: React.FC = () => {
           translate: interpolate(question, [0, 1], ["0px 30px", "0px 0px"]),
         }}
       >
-        SO WHY PAY $300/YR IN FEES?
+        SO WHY PAY $300/YR IN FEES FOR AN OFFSET ACCOUNT?
       </div>
 
       <div
@@ -293,10 +293,8 @@ const SoundDesign: React.FC = () => {
   return (
     <>
       <Sequence from={6} durationInFrames={20}>
-        <Audio src={staticFile("sfx/pop.wav")} volume={0.28} />
       </Sequence>
       <Sequence from={21} durationInFrames={45}>
-        <Audio src={staticFile("sfx/whoosh.wav")} volume={0.18} />
       </Sequence>
       <Sequence from={120} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.26} />

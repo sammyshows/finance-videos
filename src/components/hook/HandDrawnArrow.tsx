@@ -5,12 +5,14 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { COLORS, FONT_FAMILY, LAYOUT } from "./constants";
+import { COLORS, FONT_FAMILY, LAYOUT, TIMING } from "./constants";
 
 type Props = {
   readonly side: "left" | "right";
   readonly startFrame: number;
   readonly textFrame: number;
+  readonly fadeOutFrame?: number;
+  readonly slideWithLoan?: boolean;
 };
 
 const ARROW_PATHS = {
@@ -32,9 +34,24 @@ export const HandDrawnArrow: React.FC<Props> = ({
   side,
   startFrame,
   textFrame,
+  fadeOutFrame,
+  slideWithLoan,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+
+  const loanShiftX = slideWithLoan
+    ? interpolate(
+        frame,
+        [TIMING.mergeStart, TIMING.mergeEnd],
+        [0, LAYOUT.leftHomeX - LAYOUT.leftLoanX],
+        {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: Easing.inOut(Easing.cubic),
+        },
+      )
+    : 0;
 
   const shaftProgress = interpolate(
     frame,
@@ -64,6 +81,15 @@ export const HandDrawnArrow: React.FC<Props> = ({
     config: { damping: 10, stiffness: 190, mass: 0.7 },
   });
 
+  const outOpacity =
+    fadeOutFrame === undefined
+      ? 1
+      : interpolate(frame, [fadeOutFrame, fadeOutFrame + 18], [1, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: Easing.in(Easing.cubic),
+        });
+
   const isLeft = side === "left";
 
   return (
@@ -72,7 +98,13 @@ export const HandDrawnArrow: React.FC<Props> = ({
         width={LAYOUT.width}
         height={LAYOUT.height}
         viewBox={`0 0 ${LAYOUT.width} ${LAYOUT.height}`}
-        style={{ position: "absolute", inset: 0, overflow: "visible" }}
+        style={{
+          position: "absolute",
+          inset: 0,
+          overflow: "visible",
+          opacity: outOpacity,
+          translate: `${loanShiftX}px 0px`,
+        }}
       >
         {shaftProgress > 0 ? (
           <>
@@ -165,12 +197,13 @@ export const HandDrawnArrow: React.FC<Props> = ({
           left: isLeft ? 96 : undefined,
           right: isLeft ? undefined : 96,
           textAlign: isLeft ? "left" : "right",
-          opacity: interpolate(frame, [textFrame, textFrame + 6], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
+          opacity:
+            interpolate(frame, [textFrame, textFrame + 6], [0, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            }) * outOpacity,
           scale: 0.75 + 0.25 * textPop,
-          translate: `0px ${(1 - textPop) * 8}px`,
+          translate: `${loanShiftX}px ${(1 - textPop) * 8}px`,
           transformOrigin: isLeft ? "left center" : "right center",
         }}
       >

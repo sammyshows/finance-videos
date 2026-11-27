@@ -6,13 +6,25 @@ import {
   useVideoConfig,
 } from "remotion";
 import { CashFlowParticles } from "./CashFlowParticles";
-import { COLORS, FONT_FAMILY, LAYOUT, formatUSD } from "./constants";
+import {
+  COLORS,
+  FONT_FAMILY,
+  LAYOUT,
+  NEW_HOME,
+  TIMING,
+  attentionRamp,
+  formatUSD,
+} from "./constants";
 
 const LOAN_LEFT = LAYOUT.leftLoanX - LAYOUT.barWidth / 2;
 const OFFSET_LEFT = LAYOUT.leftOffsetX - LAYOUT.barWidth / 2;
 const LOAN_TOP = LAYOUT.baselineY - LAYOUT.barMaxHeight;
 const OFFSET_TOP = LAYOUT.baselineY - LAYOUT.offsetHeight;
 const BOUNDARY_Y = LAYOUT.baselineY - LAYOUT.barMaxHeight * 0.75;
+
+const OFFSET_GROUP_TOP = 686;
+const OFFSET_GROUP_HEIGHT = OFFSET_TOP + LAYOUT.offsetHeight - OFFSET_GROUP_TOP;
+const OFFSET_GROUP_CENTER_Y = OFFSET_GROUP_TOP + OFFSET_GROUP_HEIGHT / 2;
 
 const OFFSET_TRAVEL = 25;
 
@@ -55,6 +67,19 @@ export const OffsetLoanVisual: React.FC = () => {
     easing: Easing.out(Easing.cubic),
   });
 
+  const loanSlideP = interpolate(
+    frame,
+    [TIMING.mergeStart, TIMING.mergeEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.cubic),
+    },
+  );
+
+  const loanShiftX = (LAYOUT.leftHomeX - LAYOUT.leftLoanX) * loanSlideP;
+
   const loanProgress = interpolate(frame, [180, 235], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -69,11 +94,76 @@ export const OffsetLoanVisual: React.FC = () => {
 
   const offsetProgress = barProgressAt(frame);
 
+  const offsetEntranceScale = interpolate(frame, [320, 342], [0.88, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+
+  const attention = attentionRamp(frame, TIMING.offsetAttention);
+  const attentionScale = 1 + 0.16 * attention;
+
+  const mergeP = interpolate(
+    frame,
+    [TIMING.mergeStart, TIMING.mergeEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    },
+  );
+
+  const targetX = NEW_HOME.centerX;
+  const targetY = NEW_HOME.centerY + 10;
+  const mergeDeltaX =
+    (targetX - LAYOUT.leftOffsetX) * Easing.inOut(Easing.cubic)(mergeP);
+  const mergeDeltaY =
+    (targetY - OFFSET_GROUP_CENTER_Y) * Easing.in(Easing.cubic)(mergeP) +
+    70 * Math.sin(Math.PI * mergeP);
+  const mergeScale = interpolate(mergeP, [0, 1], [1, 0.4]);
+  const mergeFade = interpolate(mergeP, [0, 0.82, 1], [1, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const yourMoneyFade = interpolate(
+    frame,
+    [TIMING.mergeStart, TIMING.mergeStart + 18],
+    [1, 0],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.in(Easing.cubic),
+    },
+  );
+
   const boundaryIn = interpolate(frame, [510, 522], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
+
+  const boundaryOut = interpolate(
+    frame,
+    [TIMING.arrowFadeStart, TIMING.arrowFadeStart + 18],
+    [1, 0],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.in(Easing.cubic),
+    },
+  );
+
+  const offsetCollapse = interpolate(
+    frame,
+    [TIMING.offsetCollapseStart, TIMING.offsetCollapseEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.in(Easing.cubic),
+    },
+  );
 
   const doodleStart = 494;
 
@@ -102,10 +192,18 @@ export const OffsetLoanVisual: React.FC = () => {
   const loanHeight = LAYOUT.barMaxHeight * loanProgress;
   const loanValue = LAYOUT.loanMax * loanProgress;
   const offsetHeight = LAYOUT.offsetHeight * offsetProgress;
+  const loanGreenHeight = offsetHeight * (1 - offsetCollapse);
   const offsetValue = LAYOUT.offsetMax * offsetProgress;
 
   return (
     <div style={{ position: "absolute", inset: 0 }}>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          translate: `${loanShiftX}px 0px`,
+        }}
+      >
       <div
         style={{
           position: "absolute",
@@ -191,7 +289,7 @@ export const OffsetLoanVisual: React.FC = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            height: Math.max(0, loanHeight - offsetHeight),
+            height: Math.max(0, loanHeight - loanGreenHeight),
             backgroundColor: COLORS.blue,
             boxShadow: "0 0 40px rgba(59, 130, 246, 0.35)",
           }}
@@ -202,11 +300,11 @@ export const OffsetLoanVisual: React.FC = () => {
             left: 0,
             right: 0,
             top: 0,
-            height: offsetHeight,
+            height: loanGreenHeight,
             backgroundColor: COLORS.emerald,
             opacity: 0.4,
             borderBottom:
-              offsetHeight > 0.5
+              loanGreenHeight > 0.5
                 ? "2px solid rgba(52, 211, 153, 0.9)"
                 : "none",
           }}
@@ -225,52 +323,98 @@ export const OffsetLoanVisual: React.FC = () => {
           opacity: containerIn,
         }}
       />
+      </div>
 
       <div
         style={{
           position: "absolute",
           left: OFFSET_LEFT,
-          top: 686,
-          width: 200,
-          opacity: offsetIn,
-          translate: `0px ${(1 - offsetIn) * 20}px`,
+          top: OFFSET_GROUP_TOP,
+          width: LAYOUT.barWidth,
+          height: OFFSET_GROUP_HEIGHT,
+          opacity: offsetIn * mergeFade,
+          translate: `${mergeDeltaX}px ${(1 - offsetIn) * 22 + mergeDeltaY}px`,
+          scale: offsetEntranceScale * attentionScale * mergeScale,
+          transformOrigin: "center center",
         }}
       >
+        <div style={{ position: "absolute", left: 0, top: 0, width: 200 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 7,
+              fontFamily: FONT_FAMILY,
+              fontSize: 12,
+              fontWeight: 600,
+              letterSpacing: 2.5,
+              color: COLORS.muted,
+            }}
+          >
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: 999,
+                backgroundColor: COLORS.emerald,
+              }}
+            />
+            OFFSET ACCOUNT
+          </div>
+          <div
+            style={{
+              marginTop: 2,
+              fontFamily: FONT_FAMILY,
+              fontSize: 24,
+              fontWeight: 700,
+              letterSpacing: -0.4,
+              color: COLORS.primary,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {formatUSD(offsetValue)}
+          </div>
+        </div>
+
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 7,
-            fontFamily: FONT_FAMILY,
-            fontSize: 12,
-            fontWeight: 600,
-            letterSpacing: 2.5,
-            color: COLORS.muted,
+            position: "absolute",
+            left: 0,
+            top: OFFSET_TOP - OFFSET_GROUP_TOP,
+            width: LAYOUT.barWidth,
+            height: LAYOUT.offsetHeight,
+            borderRadius: 16,
+            backgroundColor: COLORS.track,
+            border: `1px solid ${COLORS.trackBorder}`,
+            overflow: "hidden",
           }}
         >
-          <span
+          <div
             style={{
-              width: 6,
-              height: 6,
-              borderRadius: 999,
+              position: "absolute",
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: offsetHeight,
               backgroundColor: COLORS.emerald,
+              boxShadow: "0 0 34px rgba(16, 185, 129, 0.4)",
             }}
           />
-          OFFSET ACCOUNT
         </div>
+
         <div
           style={{
-            marginTop: 2,
-            fontFamily: FONT_FAMILY,
-            fontSize: 24,
-            fontWeight: 700,
-            letterSpacing: -0.4,
-            color: COLORS.primary,
-            fontVariantNumeric: "tabular-nums",
+            position: "absolute",
+            left: 0,
+            top: OFFSET_TOP - OFFSET_GROUP_TOP,
+            width: LAYOUT.barWidth,
+            height: LAYOUT.offsetHeight,
+            borderRadius: 16,
+            boxShadow: "0 0 44px 10px rgba(16, 185, 129, 0.55)",
+            opacity: attention,
+            pointerEvents: "none",
           }}
-        >
-          {formatUSD(offsetValue)}
-        </div>
+        />
       </div>
 
       <div
@@ -279,7 +423,7 @@ export const OffsetLoanVisual: React.FC = () => {
           left: OFFSET_LEFT + LAYOUT.barWidth + 12,
           top: OFFSET_TOP - 44,
           rotate: "-6deg",
-          opacity: doodleIn,
+          opacity: doodleIn * yourMoneyFade,
           scale: 0.8 + 0.2 * doodlePop,
           transformOrigin: "left bottom",
           pointerEvents: "none",
@@ -321,48 +465,15 @@ export const OffsetLoanVisual: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: OFFSET_LEFT,
-          top: OFFSET_TOP,
-          width: LAYOUT.barWidth,
-          height: LAYOUT.offsetHeight,
-          borderRadius: 16,
-          backgroundColor: COLORS.track,
-          border: `1px solid ${COLORS.trackBorder}`,
-          overflow: "hidden",
-          opacity: offsetIn,
-          translate: `0px ${(1 - offsetIn) * 24}px`,
-          scale: interpolate(frame, [320, 342], [0.88, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-            easing: Easing.out(Easing.cubic),
-          }),
-          transformOrigin: "bottom center",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: offsetHeight,
-            backgroundColor: COLORS.emerald,
-            boxShadow: "0 0 34px rgba(16, 185, 129, 0.4)",
-          }}
-        />
-      </div>
-
-      <div
-        style={{
-          position: "absolute",
           left: LOAN_LEFT - 14,
           top: BOUNDARY_Y - 1,
           width: LAYOUT.barWidth + 28,
           height: 2,
           backgroundImage:
             "repeating-linear-gradient(90deg, rgba(248, 250, 252, 0.85) 0px, rgba(248, 250, 252, 0.85) 9px, transparent 9px, transparent 18px)",
-          opacity: boundaryIn,
+          opacity: boundaryIn * boundaryOut,
           scale: `${boundaryIn} 1`,
+          translate: `${loanShiftX}px 0px`,
           transformOrigin: "left center",
         }}
       />

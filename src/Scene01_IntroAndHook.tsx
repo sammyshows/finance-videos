@@ -9,7 +9,7 @@ export const Scene01_IntroAndHook: React.FC = () => {
       <Sequence durationInFrames={420} name="Cold Open">
         <ColdOpenIntro />
       </Sequence>
-      <Sequence from={420} durationInFrames={900} name="Hook Comparison">
+      <Sequence from={420} durationInFrames={1860} name="Hook Comparison">
         <HookComparison />
       </Sequence>
     </AbsoluteFill>

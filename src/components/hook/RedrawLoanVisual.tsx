@@ -6,7 +6,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { CashFlowParticles } from "./CashFlowParticles";
-import { COLORS, FONT_FAMILY, LAYOUT, formatUSD } from "./constants";
+import { COLORS, FONT_FAMILY, LAYOUT, TIMING, formatUSD } from "./constants";
 
 const LOAN_LEFT = LAYOUT.rightLoanX - LAYOUT.barWidth / 2;
 const LOAN_TOP = LAYOUT.baselineY - LAYOUT.barMaxHeight;
@@ -40,13 +40,27 @@ export const RedrawLoanVisual: React.FC = () => {
       easing: Easing.bezier(0.4, 0, 0.2, 1),
     });
 
-  const redrawProgress = redrawProgressAt(frame);
+  const regrow = interpolate(
+    frame,
+    [TIMING.regrowStart, TIMING.regrowEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.bezier(0.45, 0, 0.25, 1),
+    },
+  );
+
+  const redrawProgress = redrawProgressAt(frame) * (1 - regrow);
 
   const activeHeight =
     LAYOUT.barMaxHeight * loanProgress -
     LAYOUT.offsetHeight * redrawProgress;
   const ghostHeight = LAYOUT.offsetHeight * redrawProgress;
   const activeValue = LAYOUT.loanMax * loanProgress - LAYOUT.offsetMax * redrawProgress;
+
+  const addedHeight = LAYOUT.offsetHeight * regrow;
+  const baseHeight = Math.max(0, activeHeight - addedHeight);
 
   const pulseStart = 730;
 
@@ -171,9 +185,21 @@ export const RedrawLoanVisual: React.FC = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            height: activeHeight,
+            height: baseHeight,
             backgroundColor: COLORS.blue,
             boxShadow: "0 0 40px rgba(59, 130, 246, 0.35)",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: baseHeight,
+            height: addedHeight,
+            backgroundColor: COLORS.yellow,
+            boxShadow:
+              addedHeight > 0.5 ? "0 0 34px rgba(250, 204, 21, 0.5)" : "none",
           }}
         />
       </div>

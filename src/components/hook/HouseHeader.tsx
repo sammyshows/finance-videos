@@ -5,17 +5,26 @@ import {
   useVideoConfig,
 } from "remotion";
 import { COLORS, FONT_FAMILY, LAYOUT } from "./constants";
+import { ForLeaseSign } from "./ForLeaseSign";
 
 type Props = {
   readonly side: "left" | "right";
   readonly centerX: number;
   readonly startFrame: number;
   readonly badgeFrame: number;
+  readonly forLeaseFrame?: number;
 };
 
-const HouseGraphic: React.FC = () => {
+export const HouseGraphic: React.FC<{ readonly size?: number }> = ({
+  size = 120,
+}) => {
   return (
-    <svg width={120} height={104} viewBox="0 0 120 104" fill="none">
+    <svg
+      width={size}
+      height={(size * 104) / 120}
+      viewBox="0 0 120 104"
+      fill="none"
+    >
       <ellipse cx="60" cy="98" rx="44" ry="5" fill="rgba(0, 0, 0, 0.35)" />
       <rect x="82" y="18" width="12" height="24" rx="2" fill="#B45309" />
       <rect x="80" y="15" width="16" height="5" rx="2" fill="#92400E" />
@@ -64,6 +73,7 @@ export const HouseHeader: React.FC<Props> = ({
   centerX,
   startFrame,
   badgeFrame,
+  forLeaseFrame,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -126,6 +136,10 @@ export const HouseHeader: React.FC<Props> = ({
           HOME
         </span>
       </div>
+
+      {forLeaseFrame !== undefined ? (
+        <ForLeaseSign side={side} startFrame={forLeaseFrame} />
+      ) : null}
 
       <div
         style={{
