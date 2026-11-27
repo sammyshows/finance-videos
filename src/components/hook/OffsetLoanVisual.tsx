@@ -1,4 +1,11 @@
-import { Easing, interpolate, useCurrentFrame } from "remotion";
+import {
+  Easing,
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { CashFlowParticles } from "./CashFlowParticles";
 import { COLORS, FONT_FAMILY, LAYOUT, formatUSD } from "./constants";
 
 const LOAN_LEFT = LAYOUT.leftLoanX - LAYOUT.barWidth / 2;
@@ -7,44 +14,90 @@ const LOAN_TOP = LAYOUT.baselineY - LAYOUT.barMaxHeight;
 const OFFSET_TOP = LAYOUT.baselineY - LAYOUT.offsetHeight;
 const BOUNDARY_Y = LAYOUT.baselineY - LAYOUT.barMaxHeight * 0.75;
 
+const OFFSET_TRAVEL = 25;
+
+const DEPOSIT_SEGMENTS = [
+  { from: 330, to: 360, start: 0, end: 0.5 },
+  { from: 402, to: 434, start: 0.5, end: 1 },
+] as const;
+
+const DEPOSIT_EASE = Easing.bezier(0.85, 0, 0.15, 1);
+
+const depositProgressAt = (atFrame: number) => {
+  let value = 0;
+  for (const seg of DEPOSIT_SEGMENTS) {
+    if (atFrame < seg.from) return value;
+    if (atFrame <= seg.to) {
+      const t = DEPOSIT_EASE((atFrame - seg.from) / (seg.to - seg.from));
+      return seg.start + (seg.end - seg.start) * t;
+    }
+    value = seg.end;
+  }
+  return value;
+};
+
+const barProgressAt = (atFrame: number) =>
+  depositProgressAt(atFrame - OFFSET_TRAVEL);
+
 export const OffsetLoanVisual: React.FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
 
-  const containerIn = interpolate(frame, [75, 90], [0, 1], {
+  const containerIn = interpolate(frame, [150, 165], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  const containerScale = interpolate(frame, [75, 95], [0.68, 1], {
+  const containerScale = interpolate(frame, [150, 170], [0.68, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  const loanProgress = interpolate(frame, [90, 145], [0, 1], {
+  const loanProgress = interpolate(frame, [180, 235], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.bezier(0.4, 0, 0.2, 1),
   });
 
-  const offsetIn = interpolate(frame, [160, 180], [0, 1], {
+  const offsetIn = interpolate(frame, [320, 340], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  const offsetProgress = interpolate(frame, [175, 245], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.bezier(0.4, 0, 0.2, 1),
-  });
+  const offsetProgress = barProgressAt(frame);
 
-  const boundaryIn = interpolate(frame, [255, 267], [0, 1], {
+  const boundaryIn = interpolate(frame, [510, 522], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
+
+  const doodleStart = 494;
+
+  const doodleIn = interpolate(frame, [doodleStart, doodleStart + 8], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const doodlePop = spring({
+    frame: frame - doodleStart,
+    fps,
+    config: { damping: 12, stiffness: 160, mass: 0.7 },
+  });
+
+  const doodleDraw = interpolate(
+    frame,
+    [doodleStart + 2, doodleStart + 22],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
 
   const loanHeight = LAYOUT.barMaxHeight * loanProgress;
   const loanValue = LAYOUT.loanMax * loanProgress;
@@ -223,6 +276,51 @@ export const OffsetLoanVisual: React.FC = () => {
       <div
         style={{
           position: "absolute",
+          left: OFFSET_LEFT + LAYOUT.barWidth + 12,
+          top: OFFSET_TOP - 44,
+          rotate: "-6deg",
+          opacity: doodleIn,
+          scale: 0.8 + 0.2 * doodlePop,
+          transformOrigin: "left bottom",
+          pointerEvents: "none",
+        }}
+      >
+        <div
+          style={{
+            fontFamily:
+              "'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive",
+            fontSize: 26,
+            fontWeight: 700,
+            letterSpacing: 0.4,
+            color: COLORS.amber,
+            whiteSpace: "nowrap",
+            textShadow: "0 2px 10px rgba(0, 0, 0, 0.4)",
+          }}
+        >
+          your money
+        </div>
+        <svg
+          width={130}
+          height={13}
+          viewBox="0 0 130 13"
+          fill="none"
+          style={{ marginTop: -2, marginLeft: -4, overflow: "visible" }}
+        >
+          <path
+            d="M3 8 C 29 3, 57 10, 86 6 C 103 3, 117 6, 126 8"
+            stroke={COLORS.amber}
+            strokeWidth={3}
+            strokeLinecap="round"
+            pathLength={1}
+            strokeDasharray="1"
+            strokeDashoffset={1 - doodleDraw}
+          />
+        </svg>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
           left: OFFSET_LEFT,
           top: OFFSET_TOP,
           width: LAYOUT.barWidth,
@@ -233,7 +331,7 @@ export const OffsetLoanVisual: React.FC = () => {
           overflow: "hidden",
           opacity: offsetIn,
           translate: `0px ${(1 - offsetIn) * 24}px`,
-          scale: interpolate(frame, [160, 182], [0.88, 1], {
+          scale: interpolate(frame, [320, 342], [0.88, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
             easing: Easing.out(Easing.cubic),
@@ -267,6 +365,34 @@ export const OffsetLoanVisual: React.FC = () => {
           scale: `${boundaryIn} 1`,
           transformOrigin: "left center",
         }}
+      />
+
+      <CashFlowParticles
+        startFrame={335}
+        endFrame={370}
+        centerX={LAYOUT.leftOffsetX}
+        startY={LAYOUT.baselineY - 300}
+        spreadX={120}
+        getTargetY={(atFrame) =>
+          LAYOUT.baselineY - LAYOUT.offsetHeight * barProgressAt(atFrame)
+        }
+        color={COLORS.emerald}
+        count={2}
+        travel={OFFSET_TRAVEL}
+      />
+
+      <CashFlowParticles
+        startFrame={408}
+        endFrame={448}
+        centerX={LAYOUT.leftOffsetX}
+        startY={LAYOUT.baselineY - 300}
+        spreadX={120}
+        getTargetY={(atFrame) =>
+          LAYOUT.baselineY - LAYOUT.offsetHeight * barProgressAt(atFrame)
+        }
+        color={COLORS.emerald}
+        count={2}
+        travel={OFFSET_TRAVEL}
       />
     </div>
   );

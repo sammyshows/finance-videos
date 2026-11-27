@@ -1,9 +1,50 @@
-import { AbsoluteFill } from "remotion";
+import { Audio } from "@remotion/media";
+import { AbsoluteFill, Sequence, staticFile } from "remotion";
 import { COLORS, FONT_FAMILY } from "./components/hook/constants";
 import { HandDrawnArrow } from "./components/hook/HandDrawnArrow";
 import { HouseHeader } from "./components/hook/HouseHeader";
 import { OffsetLoanVisual } from "./components/hook/OffsetLoanVisual";
 import { RedrawLoanVisual } from "./components/hook/RedrawLoanVisual";
+
+const SoundDesign: React.FC = () => {
+  return (
+    <>
+      <Sequence durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={12} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.2} from={1} />
+      </Sequence>
+      <Sequence from={70} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={100} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={150} durationInFrames={56}>
+        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={180} durationInFrames={40}>
+        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={320} durationInFrames={30}>
+        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={494} durationInFrames={30}>
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={730} durationInFrames={18}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.18} />
+      </Sequence>
+      <Sequence from={600} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={850} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
+      </Sequence>
+    </>
+  );
+};
 
 export const HookComparison: React.FC = () => {
   return (
@@ -36,14 +77,16 @@ export const HookComparison: React.FC = () => {
         }}
       />
 
-      <HouseHeader side="left" centerX={480} startFrame={0} badgeFrame={35} />
-      <HouseHeader side="right" centerX={1440} startFrame={6} badgeFrame={50} />
+      <HouseHeader side="left" centerX={480} startFrame={0} badgeFrame={70} />
+      <HouseHeader side="right" centerX={1440} startFrame={12} badgeFrame={100} />
 
       <OffsetLoanVisual />
       <RedrawLoanVisual />
 
-      <HandDrawnArrow side="left" startFrame={260} textFrame={300} />
-      <HandDrawnArrow side="right" startFrame={385} textFrame={425} />
+      <HandDrawnArrow side="left" startFrame={520} textFrame={600} />
+      <HandDrawnArrow side="right" startFrame={770} textFrame={850} />
+
+      <SoundDesign />
     </AbsoluteFill>
   );
 };

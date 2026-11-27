@@ -1,4 +1,11 @@
-import { Easing, interpolate, useCurrentFrame } from "remotion";
+import {
+  Easing,
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { CashFlowParticles } from "./CashFlowParticles";
 import { COLORS, FONT_FAMILY, LAYOUT, formatUSD } from "./constants";
 
 const LOAN_LEFT = LAYOUT.rightLoanX - LAYOUT.barWidth / 2;
@@ -6,36 +13,56 @@ const LOAN_TOP = LAYOUT.baselineY - LAYOUT.barMaxHeight;
 
 export const RedrawLoanVisual: React.FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
 
-  const containerIn = interpolate(frame, [75, 90], [0, 1], {
+  const containerIn = interpolate(frame, [150, 165], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  const containerScale = interpolate(frame, [75, 95], [0.68, 1], {
+  const containerScale = interpolate(frame, [150, 170], [0.68, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  const loanProgress = interpolate(frame, [90, 145], [0, 1], {
+  const loanProgress = interpolate(frame, [180, 235], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.bezier(0.4, 0, 0.2, 1),
   });
 
-  const redrawProgress = interpolate(frame, [315, 385], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.bezier(0.4, 0, 0.2, 1),
-  });
+  const redrawProgressAt = (atFrame: number) =>
+    interpolate(atFrame, [630, 700], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.bezier(0.4, 0, 0.2, 1),
+    });
+
+  const redrawProgress = redrawProgressAt(frame);
 
   const activeHeight =
     LAYOUT.barMaxHeight * loanProgress -
     LAYOUT.offsetHeight * redrawProgress;
   const ghostHeight = LAYOUT.offsetHeight * redrawProgress;
   const activeValue = LAYOUT.loanMax * loanProgress - LAYOUT.offsetMax * redrawProgress;
+
+  const pulseStart = 730;
+
+  const pulseUp = spring({
+    frame: frame - pulseStart,
+    fps,
+    config: { damping: 7, stiffness: 190, mass: 0.6 },
+  });
+
+  const pulseDown = spring({
+    frame: frame - (pulseStart + 20),
+    fps,
+    config: { damping: 12, stiffness: 180, mass: 0.7 },
+  });
+
+  const balanceScale = 1 + 0.5 * pulseUp * (1 - pulseDown);
 
   return (
     <div style={{ position: "absolute", inset: 0 }}>
@@ -80,6 +107,8 @@ export const RedrawLoanVisual: React.FC = () => {
             letterSpacing: -0.5,
             color: COLORS.primary,
             fontVariantNumeric: "tabular-nums",
+            scale: balanceScale,
+            transformOrigin: "left center",
           }}
         >
           {formatUSD(activeValue)}
@@ -160,6 +189,18 @@ export const RedrawLoanVisual: React.FC = () => {
           backgroundColor: "rgba(248, 250, 252, 0.55)",
           opacity: containerIn,
         }}
+      />
+
+      <CashFlowParticles
+        startFrame={630}
+        endFrame={700}
+        centerX={LAYOUT.rightLoanX}
+        startY={LOAN_TOP - 120}
+        spreadX={150}
+        getTargetY={(atFrame) =>
+          LOAN_TOP + LAYOUT.offsetHeight * redrawProgressAt(atFrame)
+        }
+        color={COLORS.emerald}
       />
     </div>
   );
