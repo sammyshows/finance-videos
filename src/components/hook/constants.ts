@@ -36,11 +36,11 @@ export const formatUSD = (value: number) =>
   `$${Math.round(value).toLocaleString("en-US")}`;
 
 export const NEW_HOME = {
-  centerX: 2400,
-  centerY: 540,
+  centerX: 960,
+  centerY: 940,
   houseSize: 240,
   revealFrame: 992,
-  badgeFrame: 1032,
+  badgeFrame: 992,
 } as const;
 
 export const TIMING = {
@@ -55,7 +55,8 @@ export const TIMING = {
   offsetAttention: 1250,
   bagAttention: 1310,
   mergeStart: 1355,
-  mergeEnd: 1420,
+  mergeEnd: 1385,
+  newHomeExitStart: 1808,
   zoomBackStart: 1480,
   zoomBackEnd: 1536,
   arrowFadeStart: 1566,

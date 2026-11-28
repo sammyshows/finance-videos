@@ -67,23 +67,17 @@ const SoundDesign: React.FC = () => {
       <Sequence from={TIMING.bagThud} durationInFrames={40}>
         <Audio src={staticFile("sfx/money-bag-drop.wav")} volume={0.32} />
       </Sequence>
-      <Sequence from={TIMING.zoomOutStart} durationInFrames={60}>
-        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
-      </Sequence>
       <Sequence from={NEW_HOME.revealFrame} durationInFrames={30}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
       <Sequence from={NEW_HOME.badgeFrame + 5} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
       </Sequence>
-      <Sequence from={TIMING.mergeStart} durationInFrames={70}>
+      <Sequence from={TIMING.mergeStart} durationInFrames={40}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
       </Sequence>
       <Sequence from={TIMING.mergeEnd} durationInFrames={30}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
-      </Sequence>
-      <Sequence from={TIMING.zoomBackStart} durationInFrames={60}>
-        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
       <Sequence from={TIMING.arrowFadeStart} durationInFrames={30}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.16} />
@@ -164,11 +158,37 @@ const SoundDesign: React.FC = () => {
 type HookComparisonProps = {
   readonly customFrame?: number;
   readonly cameraFrame?: number;
+  readonly attention?: boolean;
+  readonly arrowFadeFrame?: number;
+  readonly offsetCollapseStart?: number;
+  readonly offsetCollapseEnd?: number;
+  readonly newHomeExitFrame?: number;
+  readonly newHomeExitStart?: number;
+  readonly loanSlideOffset?: number;
+  readonly redrawSlideOffset?: number;
+  readonly redrawBarScale?: number;
+  readonly redrawSplitProgress?: number;
+  readonly redrawSplitOffsetX?: number;
+  readonly redrawPrivateBarScale?: number;
+  readonly dividerFade?: number;
 };
 
 export const HookComparison: React.FC<HookComparisonProps> = ({
   customFrame,
   cameraFrame,
+  attention = true,
+  arrowFadeFrame,
+  offsetCollapseStart,
+  offsetCollapseEnd,
+  newHomeExitFrame,
+  newHomeExitStart,
+  loanSlideOffset,
+  redrawSlideOffset,
+  redrawBarScale,
+  redrawSplitProgress,
+  redrawSplitOffsetX,
+  redrawPrivateBarScale,
+  dividerFade = 1,
 }) => {
   const currentFrame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -204,25 +224,13 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
               top: 70,
               width: 1,
               height: 940,
-              opacity: dividerOpacity,
-              background:
-                "linear-gradient(180deg, rgba(148, 163, 184, 0) 0%, rgba(100, 116, 139, 0.28) 12%, rgba(100, 116, 139, 0.28) 88%, rgba(148, 163, 184, 0) 100%)",
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              left: 1920,
-              top: 70,
-              width: 1,
-              height: 940,
-              opacity: dividerOpacity,
+              opacity: dividerOpacity * dividerFade,
               background:
                 "linear-gradient(180deg, rgba(148, 163, 184, 0) 0%, rgba(100, 116, 139, 0.28) 12%, rgba(100, 116, 139, 0.28) 88%, rgba(148, 163, 184, 0) 100%)",
             }}
           />
 
-          <MoneyBagDrop />
+          <MoneyBagDrop attention={attention} />
           <HouseHeader
             side="left"
             centerX={480}
@@ -238,15 +246,30 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
             forLeaseFrame={TIMING.forLease}
           />
 
-          <OffsetLoanVisual />
-          <RedrawLoanVisual />
-          <NewHomeReveal />
+          <OffsetLoanVisual
+            attention={attention}
+            arrowFadeFrame={arrowFadeFrame}
+            collapseStart={offsetCollapseStart}
+            collapseEnd={offsetCollapseEnd}
+            extraLoanSlideX={loanSlideOffset}
+          />
+          <RedrawLoanVisual
+            extraSlideX={redrawSlideOffset}
+            barScale={redrawBarScale}
+            splitProgress={redrawSplitProgress}
+            splitOffsetX={redrawSplitOffsetX}
+            privateBarScale={redrawPrivateBarScale}
+          />
+          <NewHomeReveal
+            exitFrameOverride={newHomeExitFrame}
+            exitStartFrame={newHomeExitStart}
+          />
 
           <HandDrawnArrow
             side="left"
             startFrame={520}
             textFrame={600}
-            fadeOutFrame={TIMING.arrowFadeStart}
+            fadeOutFrame={arrowFadeFrame ?? TIMING.arrowFadeStart}
             slideWithLoan
           />
           <HandDrawnArrow

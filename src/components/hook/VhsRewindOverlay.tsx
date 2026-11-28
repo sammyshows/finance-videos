@@ -22,7 +22,7 @@ const RewindGlyph: React.FC<{ readonly frame: number }> = ({ frame }) => {
         top: "50%",
         width: 520,
         height: 340,
-        transform: "translate(-50%, -50%)",
+        transform: "translate(-50%, -50%) rotate(180deg)",
         opacity: flicker,
         filter: "blur(5px) drop-shadow(0 0 38px rgba(100, 116, 139, 0.55))",
         mixBlendMode: "multiply",

@@ -55,7 +55,21 @@ const depositProgressAt = (atFrame: number) => {
 const barProgressAt = (atFrame: number) =>
   depositProgressAt(atFrame - OFFSET_TRAVEL);
 
-export const OffsetLoanVisual: React.FC = () => {
+type OffsetLoanVisualProps = {
+  readonly attention?: boolean;
+  readonly arrowFadeFrame?: number;
+  readonly collapseStart?: number;
+  readonly collapseEnd?: number;
+  readonly extraLoanSlideX?: number;
+};
+
+export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
+  attention: attentionEnabled = true,
+  arrowFadeFrame = TIMING.arrowFadeStart,
+  collapseStart = TIMING.offsetCollapseStart,
+  collapseEnd = TIMING.offsetCollapseEnd,
+  extraLoanSlideX = 0,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -115,7 +129,9 @@ export const OffsetLoanVisual: React.FC = () => {
     easing: Easing.out(Easing.cubic),
   });
 
-  const attention = attentionRamp(frame, TIMING.offsetAttention);
+  const attention = attentionEnabled
+    ? attentionRamp(frame, TIMING.offsetAttention)
+    : 0;
   const attentionScale = 1 + 0.16 * attention;
 
   const mergeP = interpolate(
@@ -130,16 +146,49 @@ export const OffsetLoanVisual: React.FC = () => {
 
   const targetX = NEW_HOME.centerX;
   const targetY = NEW_HOME.centerY + 10;
-  const mergeDeltaX =
-    (targetX - LAYOUT.leftOffsetX) * Easing.inOut(Easing.cubic)(mergeP);
+
+  const anticipation = Math.min(mergeP / 0.2, 1);
+  const launchP = Math.min(Math.max((mergeP - 0.2) / 0.8, 0), 1);
+
+  const dip = 16 * Math.sin(Math.PI * anticipation);
+  const travelP = Easing.inOut(Easing.cubic)(launchP);
+  const mergeDeltaX = (targetX - LAYOUT.leftOffsetX) * travelP;
   const mergeDeltaY =
-    (targetY - OFFSET_GROUP_CENTER_Y) * Easing.in(Easing.cubic)(mergeP) +
-    70 * Math.sin(Math.PI * mergeP);
-  const mergeScale = interpolate(mergeP, [0, 1], [1, 0.4]);
-  const mergeFade = interpolate(mergeP, [0, 0.82, 1], [1, 1, 0], {
+    (targetY - OFFSET_GROUP_CENTER_Y) * travelP +
+    dip -
+    200 * Math.sin(Math.PI * launchP);
+
+  const hopSquashIn = interpolate(mergeP, [0, 0.1, 0.2], [0, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
+  });
+  const hopStretch = interpolate(
+    mergeP,
+    [0.2, 0.34, 0.72, 0.84],
+    [0, 1, 1, 0],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.quad),
+    },
+  );
+  const hopSquashLand = interpolate(mergeP, [0.84, 0.92, 1], [0, 1, 0.6], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
+  });
+  const hopSquash = Math.max(hopSquashIn, hopSquashLand);
+  const hopScaleX = 1 + 0.22 * hopSquash - 0.1 * hopStretch;
+  const hopScaleY = 1 - 0.28 * hopSquash + 0.14 * hopStretch;
+
+  const mergeScale = interpolate(mergeP, [0, 0.82, 1], [1, 1, 0.3]);
+  const mergeFade = interpolate(mergeP, [0, 0.88, 1], [1, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
+
+  const groupScale = offsetEntranceScale * attentionScale * mergeScale;
 
   const yourMoneyFade = interpolate(
     frame,
@@ -160,7 +209,7 @@ export const OffsetLoanVisual: React.FC = () => {
 
   const boundaryOut = interpolate(
     frame,
-    [TIMING.arrowFadeStart, TIMING.arrowFadeStart + 18],
+    [arrowFadeFrame, arrowFadeFrame + 18],
     [1, 0],
     {
       extrapolateLeft: "clamp",
@@ -171,7 +220,7 @@ export const OffsetLoanVisual: React.FC = () => {
 
   const offsetCollapse = interpolate(
     frame,
-    [TIMING.offsetCollapseStart, TIMING.offsetCollapseEnd],
+    [collapseStart, collapseEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -229,7 +278,7 @@ export const OffsetLoanVisual: React.FC = () => {
         style={{
           position: "absolute",
           inset: 0,
-          translate: `${loanShiftX + alignShiftX + taxSlideX}px 0px`,
+          translate: `${loanShiftX + alignShiftX + taxSlideX + extraLoanSlideX}px 0px`,
         }}
       >
       <div
@@ -380,7 +429,7 @@ export const OffsetLoanVisual: React.FC = () => {
           height: OFFSET_GROUP_HEIGHT,
           opacity: offsetIn * mergeFade,
           translate: `${mergeDeltaX}px ${(1 - offsetIn) * 22 + mergeDeltaY}px`,
-          scale: offsetEntranceScale * attentionScale * mergeScale,
+          scale: `${groupScale * hopScaleX} ${groupScale * hopScaleY}`,
           transformOrigin: "center center",
         }}
       >
@@ -519,7 +568,7 @@ export const OffsetLoanVisual: React.FC = () => {
             "repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.6) 0px, rgba(15, 23, 42, 0.6) 9px, transparent 9px, transparent 18px)",
           opacity: boundaryIn * boundaryOut,
           scale: `${boundaryIn} 1`,
-          translate: `${loanShiftX + alignShiftX + taxSlideX}px 0px`,
+          translate: `${loanShiftX + alignShiftX + taxSlideX + extraLoanSlideX}px 0px`,
           transformOrigin: "left center",
         }}
       />

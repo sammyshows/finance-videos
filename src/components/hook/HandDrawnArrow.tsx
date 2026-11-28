@@ -194,7 +194,7 @@ export const HandDrawnArrow: React.FC<Props> = ({
           position: "absolute",
           top: 664,
           width: 260,
-          left: isLeft ? 96 : undefined,
+          left: isLeft ? 40 : undefined,
           right: isLeft ? undefined : 96,
           textAlign: isLeft ? "left" : "right",
           opacity:

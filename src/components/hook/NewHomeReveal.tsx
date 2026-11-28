@@ -11,9 +11,19 @@ import { HouseGraphic } from "./HouseHeader";
 const HOUSE_HEIGHT = (NEW_HOME.houseSize * 104) / 120;
 const BADGE_TOP = -HOUSE_HEIGHT / 2 - 58;
 
-export const NewHomeReveal: React.FC = () => {
+type Props = {
+  readonly exitFrameOverride?: number;
+  readonly exitStartFrame?: number;
+};
+
+export const NewHomeReveal: React.FC<Props> = ({
+  exitFrameOverride,
+  exitStartFrame = TIMING.newHomeExitStart,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+
+  const exitFrame = exitFrameOverride ?? frame;
 
   const reveal = spring({
     frame: frame - NEW_HOME.revealFrame,
@@ -45,29 +55,15 @@ export const NewHomeReveal: React.FC = () => {
     },
   );
 
-  const landing = interpolate(
-    frame,
-    [TIMING.mergeEnd, TIMING.mergeEnd + 7, TIMING.mergeEnd + 24],
-    [0, 1, 0],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: Easing.out(Easing.cubic),
-    },
-  );
+  const houseScale = reveal * (1 + 0.06 * impact);
 
-  const houseScale = reveal * (1 + 0.06 * impact + 0.1 * landing);
+  const shrink = spring({
+    frame: exitFrame - exitStartFrame,
+    fps,
+    config: { damping: 16, stiffness: 120, mass: 0.9 },
+  });
 
-  const fadeOut = interpolate(
-    frame,
-    [TIMING.newHomeOutStart, TIMING.newHomeOutEnd],
-    [1, 0],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: Easing.in(Easing.cubic),
-    },
-  );
+  const exitScale = Math.max(0, 1 - shrink);
 
   return (
     <div
@@ -77,7 +73,8 @@ export const NewHomeReveal: React.FC = () => {
         top: NEW_HOME.centerY,
         width: 0,
         height: 0,
-        opacity: fadeOut,
+        scale: exitScale,
+        transformOrigin: "center center",
       }}
     >
       <div

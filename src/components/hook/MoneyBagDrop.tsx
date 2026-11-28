@@ -70,7 +70,13 @@ const MoneyBag: React.FC = () => (
   </svg>
 );
 
-export const MoneyBagDrop: React.FC = () => {
+type MoneyBagDropProps = {
+  readonly attention?: boolean;
+};
+
+export const MoneyBagDrop: React.FC<MoneyBagDropProps> = ({
+  attention: attentionEnabled = true,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -104,7 +110,9 @@ export const MoneyBagDrop: React.FC = () => {
 
   const popScale = 0.7 + 0.3 * launchPop;
 
-  const attention = attentionRamp(frame, TIMING.bagAttention);
+  const attention = attentionEnabled
+    ? attentionRamp(frame, TIMING.bagAttention)
+    : 0;
   const attentionScale = 1 + 0.16 * attention;
 
   const mergeP = interpolate(
@@ -120,25 +128,64 @@ export const MoneyBagDrop: React.FC = () => {
   const isMerging = frame >= TIMING.mergeStart;
   const targetX = NEW_HOME.centerX;
   const targetY = NEW_HOME.centerY + 10;
-  const mergeX = END_X + (targetX - END_X) * Easing.inOut(Easing.cubic)(mergeP);
+
+  const anticipation = Math.min(mergeP / 0.2, 1);
+  const launchP = Math.min(Math.max((mergeP - 0.2) / 0.8, 0), 1);
+
+  const dip = 16 * Math.sin(Math.PI * anticipation);
+  const travelP = Easing.inOut(Easing.cubic)(launchP);
+  const mergeX = END_X + (targetX - END_X) * travelP;
   const mergeY =
     END_Y +
-    (targetY - END_Y) * Easing.in(Easing.cubic)(mergeP) +
-    70 * Math.sin(Math.PI * mergeP);
+    (targetY - END_Y) * travelP +
+    dip -
+    200 * Math.sin(Math.PI * launchP);
 
   const finalX = isMerging ? mergeX : x;
   const finalY = isMerging ? mergeY : y;
 
-  const mergeScale = interpolate(mergeP, [0, 1], [1, 0.4]);
-  const mergeOpacity = interpolate(mergeP, [0, 0.82, 1], [1, 1, 0], {
+  const hopSquashIn = interpolate(mergeP, [0, 0.1, 0.2], [0, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
+  });
+  const hopStretch = interpolate(
+    mergeP,
+    [0.2, 0.34, 0.72, 0.84],
+    [0, 1, 1, 0],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.quad),
+    },
+  );
+  const hopSquashLand = interpolate(mergeP, [0.84, 0.92, 1], [0, 1, 0.6], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.quad),
+  });
+  const hopSquash = Math.max(hopSquashIn, hopSquashLand);
+  const hopScaleX = 1 + 0.22 * hopSquash - 0.1 * hopStretch;
+  const hopScaleY = 1 - 0.28 * hopSquash + 0.14 * hopStretch;
+
+  const mergeScale = interpolate(mergeP, [0, 0.82, 1], [1, 1, 0.3]);
+  const mergeOpacity = interpolate(mergeP, [0, 0.88, 1], [1, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
   const scaleX =
-    popScale * (1 + 0.3 * squash) * attentionScale * mergeScale;
+    popScale *
+    (1 + 0.3 * squash) *
+    attentionScale *
+    mergeScale *
+    hopScaleX;
   const scaleY =
-    popScale * (1 - 0.3 * squash) * attentionScale * mergeScale;
+    popScale *
+    (1 - 0.3 * squash) *
+    attentionScale *
+    mergeScale *
+    hopScaleY;
 
   const rebound =
     sinceThud > 0

@@ -10,21 +10,7 @@ export const CameraRig: React.FC<Props> = ({ children, customFrame }) => {
   const currentFrame = useCurrentFrame();
   const frame = customFrame ?? currentFrame;
 
-  const baseScale = interpolate(
-    frame,
-    [
-      TIMING.zoomOutStart,
-      TIMING.zoomOutEnd,
-      TIMING.zoomBackStart,
-      TIMING.zoomBackEnd,
-    ],
-    [1, TIMING.zoomOutScale, TIMING.zoomOutScale, 1],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: Easing.inOut(Easing.cubic),
-    },
-  );
+  const baseScale = 1;
 
   const focusProgress = interpolate(
     frame,

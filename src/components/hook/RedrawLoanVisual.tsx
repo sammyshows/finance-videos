@@ -15,7 +15,21 @@ const BRACKET_GAP = 18;
 const BRACKET_CAP = 22;
 const BRACKET_X = LOAN_LEFT - BRACKET_GAP - BRACKET_CAP;
 
-export const RedrawLoanVisual: React.FC = () => {
+type RedrawLoanVisualProps = {
+  readonly extraSlideX?: number;
+  readonly barScale?: number;
+  readonly splitProgress?: number;
+  readonly splitOffsetX?: number;
+  readonly privateBarScale?: number;
+};
+
+export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
+  extraSlideX = 0,
+  barScale = 1,
+  splitProgress = 0,
+  splitOffsetX = 0,
+  privateBarScale = 1,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -61,10 +75,34 @@ export const RedrawLoanVisual: React.FC = () => {
     LAYOUT.barMaxHeight * loanProgress -
     LAYOUT.offsetHeight * redrawProgress;
   const ghostHeight = LAYOUT.offsetHeight * redrawProgress;
-  const activeValue = LAYOUT.loanMax * loanProgress - LAYOUT.offsetMax * redrawProgress;
+  const activeValue =
+    (LAYOUT.loanMax * loanProgress -
+      LAYOUT.offsetMax * redrawProgress -
+      LAYOUT.offsetMax * splitProgress) *
+    barScale *
+    privateBarScale;
 
   const addedHeight = LAYOUT.offsetHeight * regrow;
   const baseHeight = Math.max(0, activeHeight - addedHeight);
+
+  const blueHeight = baseHeight * barScale * privateBarScale;
+  const orangeHeight = addedHeight * barScale;
+
+  const trackHeight = LAYOUT.barMaxHeight - LAYOUT.offsetHeight * splitProgress;
+  const trackTop = LAYOUT.baselineY - trackHeight;
+
+  const orangeStartCenterY = LOAN_TOP + orangeHeight / 2;
+  const orangeEndCenterY = LAYOUT.baselineY - orangeHeight / 2;
+  const orangeArc = 50 * Math.sin(Math.PI * splitProgress);
+  const orangeCenterY =
+    orangeStartCenterY +
+    (orangeEndCenterY - orangeStartCenterY) * splitProgress -
+    orangeArc;
+
+  const capFade = interpolate(splitProgress, [0, 0.3], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   const pulseStart = 730;
 
@@ -118,7 +156,7 @@ export const RedrawLoanVisual: React.FC = () => {
       style={{
         position: "absolute",
         inset: 0,
-        translate: `${slideX}px 0px`,
+        translate: `${slideX + extraSlideX}px 0px`,
       }}
     >
       <div
@@ -137,7 +175,7 @@ export const RedrawLoanVisual: React.FC = () => {
         style={{
           position: "absolute",
           left: LOAN_LEFT,
-          top: 318,
+          top: 318 + LAYOUT.offsetHeight * splitProgress,
           width: 200,
           opacity: containerIn,
         }}
@@ -182,7 +220,7 @@ export const RedrawLoanVisual: React.FC = () => {
           fontWeight: 600,
           letterSpacing: 1,
           color: "rgba(15, 23, 42, 0.55)",
-          opacity: containerIn,
+          opacity: containerIn * capFade,
         }}
       >
         $600k cap
@@ -192,9 +230,9 @@ export const RedrawLoanVisual: React.FC = () => {
         style={{
           position: "absolute",
           left: LOAN_LEFT,
-          top: LOAN_TOP,
+          top: trackTop,
           width: LAYOUT.barWidth,
-          height: LAYOUT.barMaxHeight,
+          height: trackHeight,
           borderRadius: 18,
           backgroundColor: COLORS.track,
           border: `1px solid ${COLORS.trackBorder}`,
@@ -226,7 +264,7 @@ export const RedrawLoanVisual: React.FC = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            height: baseHeight,
+            height: blueHeight,
             backgroundColor: COLORS.blue,
             boxShadow: "0 0 40px rgba(37, 99, 235, 0.28)",
           }}
@@ -236,8 +274,9 @@ export const RedrawLoanVisual: React.FC = () => {
             position: "absolute",
             left: 0,
             right: 0,
-            bottom: baseHeight,
-            height: addedHeight,
+            bottom: blueHeight,
+            height: orangeHeight,
+            opacity: splitProgress > 0 ? 0 : 1,
             backgroundColor: COLORS.yellow,
             boxShadow:
               addedHeight > 0.5 ? "0 0 34px rgba(245, 158, 11, 0.45)" : "none",
@@ -248,13 +287,28 @@ export const RedrawLoanVisual: React.FC = () => {
       <div
         style={{
           position: "absolute",
+          left: LOAN_LEFT,
+          top: orangeCenterY - orangeHeight / 2,
+          width: LAYOUT.barWidth,
+          height: orangeHeight,
+          borderRadius: 18,
+          translate: `${splitOffsetX * splitProgress}px 0px`,
+          opacity: splitProgress > 0 ? 1 : 0,
+          backgroundColor: COLORS.yellow,
+          boxShadow: "0 0 34px rgba(245, 158, 11, 0.45)",
+        }}
+      />
+
+      <div
+        style={{
+          position: "absolute",
           left: LOAN_LEFT - 12,
           top: LOAN_TOP - 1,
           width: LAYOUT.barWidth + 24,
           height: 2,
           borderRadius: 2,
           backgroundColor: "rgba(15, 23, 42, 0.55)",
-          opacity: containerIn,
+          opacity: containerIn * capFade,
         }}
       />
 

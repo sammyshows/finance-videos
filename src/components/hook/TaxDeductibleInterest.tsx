@@ -53,6 +53,11 @@ type Props = {
   readonly circleStart?: number;
   readonly circleEnd?: number;
   readonly showCircle?: boolean;
+  readonly showPrincipal?: boolean;
+  readonly resultValue?: number;
+  readonly resultShiftY?: number;
+  readonly fadeOutFrame?: number;
+  readonly fadeOutDuration?: number;
 };
 
 const revealClip = (progress: number) =>
@@ -67,10 +72,16 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
   circleStart,
   circleEnd,
   showCircle = true,
+  showPrincipal = true,
+  resultValue,
+  resultShiftY = 0,
+  fadeOutFrame,
+  fadeOutDuration = 24,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const annualInterest = principal * ANNUAL_RATE;
+  const total = resultValue ?? annualInterest;
 
   const writeProgress = interpolate(
     frame,
@@ -163,6 +174,15 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
     config: { damping: 11, stiffness: 170, mass: 0.7 },
   });
 
+  const fadeOutOpacity =
+    fadeOutFrame === undefined
+      ? 1
+      : interpolate(frame, [fadeOutFrame, fadeOutFrame + fadeOutDuration], [1, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: Easing.in(Easing.cubic),
+        });
+
   return (
     <div
       style={{
@@ -171,6 +191,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
         top,
         width: 700,
         scale: 0.85,
+        opacity: fadeOutOpacity,
         transformOrigin: "left top",
         pointerEvents: "none",
       }}
@@ -241,45 +262,47 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
       </svg>
 
       <div style={{ marginTop: 54 }}>
-        <div
-          style={{
-            fontFamily: HAND_FONT,
-            fontSize: 34,
-            fontWeight: 600,
-            letterSpacing: -0.6,
-            color: COLORS.primary,
-            fontVariantNumeric: "tabular-nums",
-            whiteSpace: "nowrap",
-          }}
-        >
-          <span
+        {showPrincipal ? (
+          <div
             style={{
-              display: "inline-block",
-              clipPath: revealClip(principalIn),
+              fontFamily: HAND_FONT,
+              fontSize: 34,
+              fontWeight: 600,
+              letterSpacing: -0.6,
+              color: COLORS.primary,
+              fontVariantNumeric: "tabular-nums",
+              whiteSpace: "nowrap",
             }}
           >
-            {formatUSD(principal)}
-          </span>
-          <span
-            style={{
-              display: "inline-block",
-              marginLeft: 12,
-              clipPath: revealClip(rateIn),
-            }}
-          >
-            × 6%{" "}
             <span
               style={{
-                fontSize: 27,
-                fontWeight: 500,
-                letterSpacing: 0,
-                color: COLORS.primary,
+                display: "inline-block",
+                clipPath: revealClip(principalIn),
               }}
             >
-              annual interest
+              {formatUSD(principal)}
             </span>
-          </span>
-        </div>
+            <span
+              style={{
+                display: "inline-block",
+                marginLeft: 12,
+                clipPath: revealClip(rateIn),
+              }}
+            >
+              × 6%{" "}
+              <span
+                style={{
+                  fontSize: 27,
+                  fontWeight: 500,
+                  letterSpacing: 0,
+                  color: COLORS.primary,
+                }}
+              >
+                annual interest
+              </span>
+            </span>
+          </div>
+        ) : null}
 
         <div
           style={{
@@ -288,7 +311,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
             alignItems: "baseline",
             gap: 12,
             opacity: resultIn,
-            translate: `0px ${(1 - resultIn) * 12}px`,
+            translate: `0px ${(1 - resultIn) * 12 + resultShiftY}px`,
           }}
         >
           <span
@@ -321,7 +344,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
                 clipPath: revealClip(resultIn),
               }}
             >
-              {formatUSD(annualInterest)}
+              {formatUSD(total)}
             </span>
             <svg
               width={314}
