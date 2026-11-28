@@ -163,10 +163,12 @@ const SoundDesign: React.FC = () => {
 
 type HookComparisonProps = {
   readonly customFrame?: number;
+  readonly cameraFrame?: number;
 };
 
 export const HookComparison: React.FC<HookComparisonProps> = ({
   customFrame,
+  cameraFrame,
 }) => {
   const currentFrame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -194,7 +196,7 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
       >
         <CanvasBackground />
 
-        <CameraRig>
+        <CameraRig customFrame={cameraFrame}>
           <div
             style={{
               position: "absolute",

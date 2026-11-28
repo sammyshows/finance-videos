@@ -1,10 +1,14 @@
 import { Easing, interpolate, useCurrentFrame } from "remotion";
 import { TIMING } from "./constants";
 
-export const CameraRig: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
-  const frame = useCurrentFrame();
+type Props = {
+  readonly children: React.ReactNode;
+  readonly customFrame?: number;
+};
+
+export const CameraRig: React.FC<Props> = ({ children, customFrame }) => {
+  const currentFrame = useCurrentFrame();
+  const frame = customFrame ?? currentFrame;
 
   const baseScale = interpolate(
     frame,
@@ -52,11 +56,9 @@ export const CameraRig: React.FC<{ children: React.ReactNode }> = ({
   const scale = baseScale + (TIMING.focusScale - 1) * focusProgress;
 
   const focusX =
-    TIMING.focusX +
-    (TIMING.redrawFocusX - TIMING.focusX) * rightFocusProgress;
+    TIMING.focusX + (TIMING.redrawFocusX - TIMING.focusX) * rightFocusProgress;
   const focusY =
-    TIMING.focusY +
-    (TIMING.redrawFocusY - TIMING.focusY) * rightFocusProgress;
+    TIMING.focusY + (TIMING.redrawFocusY - TIMING.focusY) * rightFocusProgress;
 
   const baseTranslateY = 540 * (1 - baseScale);
   const focusTranslateX = 960 - scale * focusX;

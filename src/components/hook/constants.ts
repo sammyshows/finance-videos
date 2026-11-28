@@ -119,12 +119,12 @@ export const TIMING = {
   newHomeOutEnd: 2138,
 } as const;
 
-export const CASH_BAG_EXIT_FRAME = TIMING.bagLaunch - 1;
-export const END_OF_TRAP_FRAME = TIMING.redrawTaxCircleEnd;
-export const REWIND_DURATION_IN_FRAMES = 150;
-export const REWIND_FADE_OUT_START = 135;
-export const REWIND_TIMECODE_START_SECONDS = 2 * 60 * 60 + 30 * 60;
-export const REWIND_TIMECODE_END_SECONDS = 1 * 60 * 60 + 45 * 60;
+export const CASH_BAG_LANDED_FRAME = TIMING.bagThud + 16;
+export const HOOK_COMPARISON_DURATION_IN_FRAMES = 2800;
+export const END_OF_HOOK_COMPARISON_FRAME =
+  HOOK_COMPARISON_DURATION_IN_FRAMES - 1;
+export const REWIND_DURATION_IN_FRAMES = 90;
+export const REWIND_FADE_OUT_START = REWIND_DURATION_IN_FRAMES - 15;
 
 export const attentionRamp = (frame: number, start: number) => {
   const duration = 14;

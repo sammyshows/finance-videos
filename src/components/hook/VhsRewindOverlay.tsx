@@ -1,63 +1,8 @@
 import { AbsoluteFill, interpolate } from "remotion";
-import {
-  CASH_BAG_EXIT_FRAME,
-  END_OF_TRAP_FRAME,
-  REWIND_DURATION_IN_FRAMES,
-  REWIND_FADE_OUT_START,
-  REWIND_TIMECODE_END_SECONDS,
-  REWIND_TIMECODE_START_SECONDS,
-} from "./constants";
-
-const MONO_FONT =
-  '"SFMono-Regular", "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+import { REWIND_DURATION_IN_FRAMES, REWIND_FADE_OUT_START } from "./constants";
 
 type Props = {
   readonly localFrame: number;
-  readonly drivenFrame: number;
-};
-
-const formatTimecode = (totalSeconds: number) => {
-  const clamped = Math.max(0, Math.round(totalSeconds));
-  const hours = Math.floor(clamped / 3600);
-  const minutes = Math.floor((clamped % 3600) / 60);
-  const seconds = clamped % 60;
-
-  return [hours, minutes, seconds]
-    .map((part) => String(part).padStart(2, "0"))
-    .join(":");
-};
-
-const RewindTriangles: React.FC<{ readonly frame: number }> = ({ frame }) => {
-  const leftPulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(frame * 0.72));
-  const rightPulse =
-    0.45 + 0.55 * (0.5 + 0.5 * Math.sin(frame * 0.72 + Math.PI));
-
-  return (
-    <svg
-      width={62}
-      height={38}
-      viewBox="0 0 62 38"
-      fill="none"
-      style={{ flexShrink: 0, overflow: "visible" }}
-    >
-      <polygon
-        points="0,1 18,19 0,37"
-        fill="#FBBF24"
-        opacity={leftPulse}
-        style={{
-          filter: "drop-shadow(0 0 8px rgba(251, 191, 36, 0.55))",
-        }}
-      />
-      <polygon
-        points="26,1 44,19 26,37"
-        fill="#FBBF24"
-        opacity={rightPulse}
-        style={{
-          filter: "drop-shadow(0 0 8px rgba(251, 191, 36, 0.55))",
-        }}
-      />
-    </svg>
-  );
 };
 
 const TRACKING_BARS = [
@@ -66,21 +11,36 @@ const TRACKING_BARS = [
   { speed: 6.2, offset: 780, height: 82, opacity: 0.08 },
 ] as const;
 
-export const VhsRewindOverlay: React.FC<Props> = ({
-  localFrame,
-  drivenFrame,
-}) => {
+const RewindGlyph: React.FC<{ readonly frame: number }> = ({ frame }) => {
+  const flicker = 0.9 + 0.1 * Math.sin(frame * 0.8);
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: "50%",
+        top: "50%",
+        width: 520,
+        height: 340,
+        transform: "translate(-50%, -50%)",
+        opacity: flicker,
+        filter: "blur(5px) drop-shadow(0 0 38px rgba(100, 116, 139, 0.55))",
+        mixBlendMode: "multiply",
+      }}
+    >
+      <svg width="100%" height="100%" viewBox="0 0 520 340" fill="none">
+        <polygon points="0,20 210,170 0,320" fill="#94A3B8" />
+        <polygon points="240,20 450,170 240,320" fill="#94A3B8" />
+      </svg>
+    </div>
+  );
+};
+
+export const VhsRewindOverlay: React.FC<Props> = ({ localFrame }) => {
   const exitOpacity = interpolate(
     localFrame,
     [REWIND_FADE_OUT_START, REWIND_DURATION_IN_FRAMES - 1],
     [1, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-  );
-
-  const timecodeSeconds = interpolate(
-    drivenFrame,
-    [CASH_BAG_EXIT_FRAME, END_OF_TRAP_FRAME],
-    [REWIND_TIMECODE_END_SECONDS, REWIND_TIMECODE_START_SECONDS],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
 
@@ -126,71 +86,8 @@ export const VhsRewindOverlay: React.FC<Props> = ({
         );
       })}
 
-      <AbsoluteFill
-        style={{
-          alignItems: "center",
-          justifyContent: "center",
-          opacity: exitOpacity,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 28,
-            padding: "24px 44px",
-            borderRadius: 16,
-            backgroundColor: "rgba(15, 17, 21, 0.85)",
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
-            border: "1px solid rgba(255,255,255,0.18)",
-            boxShadow: "0 30px 90px rgba(0, 0, 0, 0.38)",
-          }}
-        >
-          <RewindTriangles frame={localFrame} />
-
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              minWidth: 290,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "baseline",
-                gap: 12,
-                fontFamily: MONO_FONT,
-                fontSize: 44,
-                fontWeight: 800,
-                letterSpacing: 2,
-                lineHeight: 1,
-                color: "#F8FAFC",
-                fontVariantNumeric: "tabular-nums",
-                textShadow: "0 0 22px rgba(248, 250, 252, 0.18)",
-              }}
-            >
-              <span>REWIND</span>
-              <span style={{ color: "#FBBF24" }}>4X</span>
-            </div>
-            <div
-              style={{
-                fontFamily: MONO_FONT,
-                fontSize: 26,
-                fontWeight: 600,
-                letterSpacing: 4.5,
-                lineHeight: 1,
-                color: "#F8FAFC",
-                opacity: 0.78,
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              {formatTimecode(timecodeSeconds)}
-            </div>
-          </div>
-        </div>
+      <AbsoluteFill style={{ opacity: exitOpacity }}>
+        <RewindGlyph frame={localFrame} />
       </AbsoluteFill>
     </AbsoluteFill>
   );

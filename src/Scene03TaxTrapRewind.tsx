@@ -9,10 +9,11 @@ import {
 } from "remotion";
 import { HookComparison } from "./HookComparison";
 import {
-  CASH_BAG_EXIT_FRAME,
+  CASH_BAG_LANDED_FRAME,
   COLORS,
-  END_OF_TRAP_FRAME,
+  END_OF_HOOK_COMPARISON_FRAME,
   REWIND_DURATION_IN_FRAMES,
+  REWIND_FADE_OUT_START,
 } from "./components/hook/constants";
 import { VhsRewindOverlay } from "./components/hook/VhsRewindOverlay";
 
@@ -29,7 +30,7 @@ export const Scene03TaxTrapRewind: React.FC = () => {
   const drivenFrame = interpolate(
     rewindProgress,
     [0, 1],
-    [END_OF_TRAP_FRAME, CASH_BAG_EXIT_FRAME],
+    [END_OF_HOOK_COMPARISON_FRAME, CASH_BAG_LANDED_FRAME],
     {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
@@ -51,25 +52,23 @@ export const Scene03TaxTrapRewind: React.FC = () => {
           transform: `translateX(${jitterX}px) scale(1.02)`,
         }}
       >
-        <HookComparison customFrame={drivenFrame} />
+        <HookComparison
+          customFrame={drivenFrame}
+          cameraFrame={END_OF_HOOK_COMPARISON_FRAME}
+        />
       </AbsoluteFill>
 
-      <VhsRewindOverlay localFrame={frame} drivenFrame={drivenFrame} />
+      <VhsRewindOverlay localFrame={frame} />
 
       <Sequence durationInFrames={REWIND_DURATION_IN_FRAMES}>
         <Audio
-          src={staticFile("sfx/whip.wav")}
+          src={staticFile("sfx/rewinding.wav")}
           loop
           loopVolumeCurveBehavior="extend"
           volume={(audioFrame) =>
             interpolate(
               audioFrame,
-              [
-                0,
-                12,
-                REWIND_DURATION_IN_FRAMES - 18,
-                REWIND_DURATION_IN_FRAMES - 1,
-              ],
+              [0, 8, REWIND_FADE_OUT_START, REWIND_DURATION_IN_FRAMES - 1],
               [0, 0.22, 0.22, 0],
               {
                 extrapolateLeft: "clamp",
@@ -78,6 +77,13 @@ export const Scene03TaxTrapRewind: React.FC = () => {
             )
           }
         />
+      </Sequence>
+
+      <Sequence
+        from={REWIND_FADE_OUT_START}
+        durationInFrames={REWIND_DURATION_IN_FRAMES - REWIND_FADE_OUT_START}
+      >
+        <Audio src={staticFile("sfx/rewind-end.wav")} volume={0.24} />
       </Sequence>
     </AbsoluteFill>
   );

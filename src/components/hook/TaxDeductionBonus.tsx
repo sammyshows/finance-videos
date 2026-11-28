@@ -38,38 +38,45 @@ export const TaxDeductionBonus: React.FC = () => {
         pointerEvents: "none",
       }}
     >
-      <span
+      <div
         style={{
-          display: "inline-block",
-          fontFamily: HAND_FONT,
-          fontSize: 64,
-          fontWeight: 800,
-          letterSpacing: -1,
-          lineHeight: 1,
-          whiteSpace: "nowrap",
-          color: COLORS.emerald,
-          textShadow: "0 6px 24px rgba(5, 150, 105, 0.3)",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
         }}
       >
-        +$9,000
-      </span>
-      <span
-        style={{
-          display: "inline-block",
-          marginLeft: 16,
-          fontFamily: HAND_FONT,
-          fontSize: 38,
-          fontWeight: 700,
-          letterSpacing: -0.5,
-          lineHeight: 1,
-          whiteSpace: "nowrap",
-          color: COLORS.emerald,
-          textShadow: "0 6px 24px rgba(5, 150, 105, 0.3)",
-        }}
-      >
-        {" "}
-        tax deduction
-      </span>
+        <span
+          style={{
+            display: "inline-block",
+            fontFamily: HAND_FONT,
+            fontSize: 64,
+            fontWeight: 800,
+            letterSpacing: -1,
+            lineHeight: 1,
+            whiteSpace: "nowrap",
+            color: COLORS.emerald,
+            textShadow: "0 6px 24px rgba(5, 150, 105, 0.3)",
+          }}
+        >
+          +$9,000
+        </span>
+        <span
+          style={{
+            display: "inline-block",
+            marginTop: 4,
+            fontFamily: HAND_FONT,
+            fontSize: 38,
+            fontWeight: 700,
+            letterSpacing: -0.5,
+            lineHeight: 1.05,
+            whiteSpace: "nowrap",
+            color: COLORS.emerald,
+            textShadow: "0 6px 24px rgba(5, 150, 105, 0.3)",
+          }}
+        >
+          tax deduction with offset
+        </span>
+      </div>
     </div>
   );
 };
