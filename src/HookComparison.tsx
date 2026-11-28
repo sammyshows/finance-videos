@@ -5,6 +5,7 @@ import {
   interpolate,
   staticFile,
   useCurrentFrame,
+  useVideoConfig,
 } from "remotion";
 import { CanvasBackground } from "./components/primitives/CanvasBackground";
 import { CameraRig } from "./components/hook/CameraRig";
@@ -160,8 +161,16 @@ const SoundDesign: React.FC = () => {
   );
 };
 
-export const HookComparison: React.FC = () => {
-  const frame = useCurrentFrame();
+type HookComparisonProps = {
+  readonly customFrame?: number;
+};
+
+export const HookComparison: React.FC<HookComparisonProps> = ({
+  customFrame,
+}) => {
+  const currentFrame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const frame = customFrame ?? currentFrame;
 
   const dividerOpacity = interpolate(
     frame,
@@ -177,99 +186,107 @@ export const HookComparison: React.FC = () => {
         overflow: "hidden",
       }}
     >
-      <CanvasBackground />
+      <Sequence
+        layout="none"
+        freeze={customFrame}
+        durationInFrames={durationInFrames}
+        showInTimeline={false}
+      >
+        <CanvasBackground />
 
-      <CameraRig>
-        <div
-          style={{
-            position: "absolute",
-            left: 960,
-            top: 70,
-            width: 1,
-            height: 940,
-            opacity: dividerOpacity,
-            background:
-              "linear-gradient(180deg, rgba(148, 163, 184, 0) 0%, rgba(100, 116, 139, 0.28) 12%, rgba(100, 116, 139, 0.28) 88%, rgba(148, 163, 184, 0) 100%)",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: 1920,
-            top: 70,
-            width: 1,
-            height: 940,
-            opacity: dividerOpacity,
-            background:
-              "linear-gradient(180deg, rgba(148, 163, 184, 0) 0%, rgba(100, 116, 139, 0.28) 12%, rgba(100, 116, 139, 0.28) 88%, rgba(148, 163, 184, 0) 100%)",
-          }}
-        />
+        <CameraRig>
+          <div
+            style={{
+              position: "absolute",
+              left: 960,
+              top: 70,
+              width: 1,
+              height: 940,
+              opacity: dividerOpacity,
+              background:
+                "linear-gradient(180deg, rgba(148, 163, 184, 0) 0%, rgba(100, 116, 139, 0.28) 12%, rgba(100, 116, 139, 0.28) 88%, rgba(148, 163, 184, 0) 100%)",
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              left: 1920,
+              top: 70,
+              width: 1,
+              height: 940,
+              opacity: dividerOpacity,
+              background:
+                "linear-gradient(180deg, rgba(148, 163, 184, 0) 0%, rgba(100, 116, 139, 0.28) 12%, rgba(100, 116, 139, 0.28) 88%, rgba(148, 163, 184, 0) 100%)",
+            }}
+          />
 
-        <MoneyBagDrop />
-        <HouseHeader
-          side="left"
-          centerX={480}
-          startFrame={0}
-          badgeFrame={70}
-          forLeaseFrame={TIMING.forLease}
-        />
-        <HouseHeader
-          side="right"
-          centerX={1440}
-          startFrame={12}
-          badgeFrame={100}
-          forLeaseFrame={TIMING.forLease}
-        />
+          <MoneyBagDrop />
+          <HouseHeader
+            side="left"
+            centerX={480}
+            startFrame={0}
+            badgeFrame={70}
+            forLeaseFrame={TIMING.forLease}
+          />
+          <HouseHeader
+            side="right"
+            centerX={1440}
+            startFrame={12}
+            badgeFrame={100}
+            forLeaseFrame={TIMING.forLease}
+          />
 
-        <OffsetLoanVisual />
-        <RedrawLoanVisual />
-        <NewHomeReveal />
+          <OffsetLoanVisual />
+          <RedrawLoanVisual />
+          <NewHomeReveal />
 
-        <HandDrawnArrow
-          side="left"
-          startFrame={520}
-          textFrame={600}
-          fadeOutFrame={TIMING.arrowFadeStart}
-          slideWithLoan
-        />
-        <HandDrawnArrow
-          side="right"
-          startFrame={770}
-          textFrame={850}
-          fadeOutFrame={TIMING.textFadeOut}
-        />
+          <HandDrawnArrow
+            side="left"
+            startFrame={520}
+            textFrame={600}
+            fadeOutFrame={TIMING.arrowFadeStart}
+            slideWithLoan
+          />
+          <HandDrawnArrow
+            side="right"
+            startFrame={770}
+            textFrame={850}
+            fadeOutFrame={TIMING.textFadeOut}
+          />
 
-        <TaxDeductibleInterest
-          left={315}
-          top={510}
-          circleStart={TIMING.circleLeftStart}
-          circleEnd={TIMING.circleLeftEnd}
-        />
-        <TaxDeductibleInterest
-          principal={450000}
-          left={1140}
-          top={510}
-          circleStart={TIMING.circleRightStart}
-          circleEnd={TIMING.circleRightEnd}
-          timing={{
-            writeStart: TIMING.redrawTaxWriteStart,
-            writeEnd: TIMING.redrawTaxWriteEnd,
-            underlineStart: TIMING.redrawTaxUnderlineStart,
-            underlineEnd: TIMING.redrawTaxUnderlineEnd,
-            principalStart: TIMING.redrawTaxPrincipalStart,
-            principalEnd: TIMING.redrawTaxPrincipalEnd,
-            rateStart: TIMING.redrawTaxRateStart,
-            rateEnd: TIMING.redrawTaxRateEnd,
-            resultStart: TIMING.redrawTaxResultStart,
-            resultEnd: TIMING.redrawTaxResultEnd,
-            circleStart: TIMING.redrawTaxCircleStart,
-            circleEnd: TIMING.redrawTaxCircleEnd,
-          }}
-        />
-        <TaxDeductionBonus />
-      </CameraRig>
+          <TaxDeductibleInterest
+            left={315}
+            top={510}
+            circleStart={TIMING.circleLeftStart}
+            circleEnd={TIMING.circleLeftEnd}
+          />
+          <TaxDeductibleInterest
+            principal={450000}
+            left={1140}
+            top={510}
+            showCircle={false}
+            circleStart={TIMING.circleRightStart}
+            circleEnd={TIMING.circleRightEnd}
+            timing={{
+              writeStart: TIMING.redrawTaxWriteStart,
+              writeEnd: TIMING.redrawTaxWriteEnd,
+              underlineStart: TIMING.redrawTaxUnderlineStart,
+              underlineEnd: TIMING.redrawTaxUnderlineEnd,
+              principalStart: TIMING.redrawTaxPrincipalStart,
+              principalEnd: TIMING.redrawTaxPrincipalEnd,
+              rateStart: TIMING.redrawTaxRateStart,
+              rateEnd: TIMING.redrawTaxRateEnd,
+              resultStart: TIMING.redrawTaxResultStart,
+              resultEnd: TIMING.redrawTaxResultEnd,
+              circleStart: TIMING.redrawTaxCircleStart,
+              circleEnd: TIMING.redrawTaxCircleEnd,
+            }}
+          />
+          <TaxDeductionBonus />
+        </CameraRig>
+      </Sequence>
 
-      <SoundDesign />
+      {customFrame === undefined ? <SoundDesign /> : null}
     </AbsoluteFill>
   );
 };

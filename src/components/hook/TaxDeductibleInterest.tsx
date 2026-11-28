@@ -52,6 +52,7 @@ type Props = {
   readonly title?: string;
   readonly circleStart?: number;
   readonly circleEnd?: number;
+  readonly showCircle?: boolean;
 };
 
 const revealClip = (progress: number) =>
@@ -65,6 +66,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
   title = TITLE,
   circleStart,
   circleEnd,
+  showCircle = true,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -191,8 +193,8 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
               letterSpacing: 0.4,
               lineHeight: 1.05,
               whiteSpace: "nowrap",
-              color: COLORS.emerald,
-              textShadow: "0 2px 8px rgba(5, 150, 105, 0.18)",
+              color: COLORS.primary,
+              textShadow: "0 2px 8px rgba(15, 23, 42, 0.18)",
             }}
           >
             {title}
@@ -229,7 +231,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
       >
         <path
           d="M4 10 C 96 3, 186 16, 298 9 C 402 3, 512 14, 616 7"
-          stroke={COLORS.emerald}
+          stroke={COLORS.primary}
           strokeWidth={3.6}
           strokeLinecap="round"
           pathLength={1}
@@ -271,7 +273,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
                 fontSize: 27,
                 fontWeight: 500,
                 letterSpacing: 0,
-                color: COLORS.muted,
+                color: COLORS.primary,
               }}
             >
               annual interest
@@ -294,7 +296,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
               fontFamily: HAND_FONT,
               fontSize: 44,
               fontWeight: 500,
-              color: COLORS.muted,
+              color: COLORS.primary,
             }}
           >
             =
@@ -307,7 +309,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
               fontSize: 64,
               fontWeight: 800,
               letterSpacing: -1.5,
-              color: COLORS.emerald,
+              color: COLORS.primary,
               fontVariantNumeric: "tabular-nums",
               scale: 0.86 + 0.14 * resultPop,
               transformOrigin: "left center",
@@ -331,11 +333,12 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
                 left: -40,
                 top: -27,
                 overflow: "visible",
+                display: showCircle ? undefined : "none",
               }}
             >
               <path
-                d="M16 62 C 20 28, 76 10, 142 11 C 208 12, 264 26, 262 60 C 260 94, 198 112, 128 110 C 60 108, 10 92, 14 62 C 18 38, 48 22, 86 15"
-                stroke={COLORS.amber}
+                d="M18 68 C 8 38, 54 10, 116 12 C 170 13, 246 18, 260 50 C 274 82, 222 108, 148 112 C 82 115, 16 102, 10 74 C 4 52, 30 28, 68 17 C 92 10, 122 4, 154 8"
+                stroke={COLORS.yellow}
                 strokeWidth={3.6}
                 strokeLinecap="round"
                 strokeLinejoin="round"

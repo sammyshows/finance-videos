@@ -39,18 +39,18 @@ export const NEW_HOME = {
   centerX: 2400,
   centerY: 540,
   houseSize: 240,
-  revealFrame: 1150,
-  badgeFrame: 1190,
+  revealFrame: 992,
+  badgeFrame: 1032,
 } as const;
 
 export const TIMING = {
   textFadeOut: 910,
-  regrowStart: 930,
-  regrowEnd: 990,
-  bagLaunch: 985,
-  bagThud: 1007,
-  zoomOutStart: 1076,
-  zoomOutEnd: 1132,
+  regrowStart: 1092,
+  regrowEnd: 1152,
+  bagLaunch: 1147,
+  bagThud: 1169,
+  zoomOutStart: 918,
+  zoomOutEnd: 974,
   zoomOutScale: 2 / 3,
   offsetAttention: 1250,
   bagAttention: 1310,
@@ -118,6 +118,13 @@ export const TIMING = {
   newHomeOutStart: 2092,
   newHomeOutEnd: 2138,
 } as const;
+
+export const CASH_BAG_EXIT_FRAME = TIMING.bagLaunch - 1;
+export const END_OF_TRAP_FRAME = TIMING.redrawTaxCircleEnd;
+export const REWIND_DURATION_IN_FRAMES = 150;
+export const REWIND_FADE_OUT_START = 135;
+export const REWIND_TIMECODE_START_SECONDS = 2 * 60 * 60 + 30 * 60;
+export const REWIND_TIMECODE_END_SECONDS = 1 * 60 * 60 + 45 * 60;
 
 export const attentionRamp = (frame: number, start: number) => {
   const duration = 14;
