@@ -100,12 +100,10 @@ const HOUSE2_SIGN_FRAME = HOUSE2_FRAME + 18;
 const HOUSE_SIZE = 340;
 const ICON_SIZE = 250;
 
-const AMOUNT_600_START = 8;
-const AMOUNT_150_START = 37;
-const AMOUNT_450_START = 66;
-const AMOUNT_DRAW_FRAMES = 20;
-const AMOUNT_FADE_START = 230;
-const AMOUNT_FADE_DURATION = 22;
+const AMOUNT_600_START = COLLAPSE_END_LOCAL;
+const AMOUNT_150_START = COLLAPSE_END_LOCAL + 20;
+const AMOUNT_450_START = COLLAPSE_END_LOCAL + 40;
+const AMOUNT_DRAW_FRAMES = 18;
 
 const PRIVATE_BATH_FRAME = HOUSE2_SIGN_FRAME + 60;
 const PRIVATE_CAR_FRAME = PRIVATE_BATH_FRAME + 45;
@@ -123,6 +121,9 @@ const HOUSE_BLUR_IN_START = HOUSE1_FRAME - 12;
 const HOUSE_BLUR_IN_END = HOUSE1_FRAME + 18;
 const HOUSE_BLUR_OUT_START = REDRAW_ZOOM_START;
 const HOUSE_BLUR_OUT_END = REDRAW_ZOOM_START + 50;
+
+const AMOUNT_FADE_START = HOUSE_BLUR_IN_START;
+const AMOUNT_FADE_DURATION = 22;
 
 const LABEL_DRAW_FRAMES = 18;
 const LABEL_TO_CHEQUE_DELAY = 60;
@@ -629,7 +630,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: LAYOUT.leftLoanX,
+            left: LAYOUT.leftLoanX + extraLoanSlideX,
             top: LAYOUT.baselineY - LAYOUT.barMaxHeight / 2,
             translate: "-50% -50%",
             opacity: amountFade,
@@ -646,7 +647,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: LAYOUT.rightLoanX,
+            left: LAYOUT.rightLoanX + redrawSlideX,
             top: LAYOUT.baselineY - LAYOUT.barMaxHeight + LAYOUT.offsetHeight / 2,
             translate: "-50% -50%",
             opacity: amountFade,
@@ -663,7 +664,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: LAYOUT.rightLoanX,
+            left: LAYOUT.rightLoanX + redrawSlideX,
             top:
               LAYOUT.baselineY -
               LAYOUT.barMaxHeight +
@@ -697,7 +698,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
           centerX={650}
           centerY={540}
           size={HOUSE_SIZE}
-          badge="PRIVATE"
+          badge="Private"
           startFrame={HOUSE1_FRAME}
           badgeFrame={HOUSE1_FRAME + HOUSE_BADGE_DELAY}
           badgeBackground={COLORS.amber}
@@ -746,7 +747,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
           centerX={1270}
           centerY={540}
           size={HOUSE_SIZE}
-          badge="INVESTMENT"
+          badge="Income Producing"
           startFrame={HOUSE2_FRAME}
           badgeFrame={HOUSE2_FRAME + HOUSE_BADGE_DELAY}
           badgeBackground={COLORS.emerald}
