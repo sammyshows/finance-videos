@@ -1,0 +1,352 @@
+import {
+  Easing,
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { COLORS, TIMING, formatUSD } from "./constants";
+
+const HAND_FONT =
+  "'Bradley Hand', 'Segoe Print', 'Noteworthy', 'Comic Sans MS', cursive";
+
+const TITLE = "Tax Deductible Interest";
+const LOAN_PRINCIPAL = 600000;
+const ANNUAL_RATE = 0.06;
+
+export type TaxMathTiming = {
+  readonly writeStart: number;
+  readonly writeEnd: number;
+  readonly underlineStart: number;
+  readonly underlineEnd: number;
+  readonly principalStart: number;
+  readonly principalEnd: number;
+  readonly rateStart: number;
+  readonly rateEnd: number;
+  readonly resultStart: number;
+  readonly resultEnd: number;
+  readonly circleStart: number;
+  readonly circleEnd: number;
+};
+
+const DEFAULT_TIMING: TaxMathTiming = {
+  writeStart: TIMING.taxWriteStart,
+  writeEnd: TIMING.taxWriteEnd,
+  underlineStart: TIMING.taxUnderlineStart,
+  underlineEnd: TIMING.taxUnderlineEnd,
+  principalStart: TIMING.taxPrincipalStart,
+  principalEnd: TIMING.taxPrincipalEnd,
+  rateStart: TIMING.taxRateStart,
+  rateEnd: TIMING.taxRateEnd,
+  resultStart: TIMING.taxResultStart,
+  resultEnd: TIMING.taxResultEnd,
+  circleStart: TIMING.taxCircleStart,
+  circleEnd: TIMING.taxCircleEnd,
+};
+
+type Props = {
+  readonly principal?: number;
+  readonly left?: number;
+  readonly top?: number;
+  readonly timing?: TaxMathTiming;
+  readonly title?: string;
+  readonly circleStart?: number;
+  readonly circleEnd?: number;
+};
+
+const revealClip = (progress: number) =>
+  `inset(-40% ${(1 - progress) * 100}% -40% 0%)`;
+
+export const TaxDeductibleInterest: React.FC<Props> = ({
+  principal = LOAN_PRINCIPAL,
+  left = 320,
+  top = 400,
+  timing = DEFAULT_TIMING,
+  title = TITLE,
+  circleStart,
+  circleEnd,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const annualInterest = principal * ANNUAL_RATE;
+
+  const writeProgress = interpolate(
+    frame,
+    [timing.writeStart, timing.writeEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.bezier(0.4, 0, 0.5, 1),
+    },
+  );
+
+  const writeOpacity = interpolate(
+    frame,
+    [timing.writeStart - 2, timing.writeStart + 3],
+    [0, 1],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
+  const penOpacity = interpolate(
+    frame,
+    [
+      timing.writeStart,
+      timing.writeStart + 6,
+      timing.writeEnd - 4,
+      timing.writeEnd + 4,
+    ],
+    [0, 1, 1, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
+  const underlineProgress = interpolate(
+    frame,
+    [timing.underlineStart, timing.underlineEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
+
+  const principalIn = interpolate(
+    frame,
+    [timing.principalStart, timing.principalEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
+
+  const rateIn = interpolate(
+    frame,
+    [timing.rateStart, timing.rateEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
+
+  const resultIn = interpolate(
+    frame,
+    [timing.resultStart, timing.resultEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
+
+  const circleProgress = interpolate(
+    frame,
+    [circleStart ?? timing.circleStart, circleEnd ?? timing.circleEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.cubic),
+    },
+  );
+
+  const resultPop = spring({
+    frame: frame - timing.resultStart,
+    fps,
+    config: { damping: 11, stiffness: 170, mass: 0.7 },
+  });
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left,
+        top,
+        width: 700,
+        scale: 0.85,
+        transformOrigin: "left top",
+        pointerEvents: "none",
+      }}
+    >
+      <div
+        style={{
+          display: "inline-block",
+          position: "relative",
+          rotate: "-1.5deg",
+          opacity: writeOpacity,
+        }}
+      >
+        <div style={{ clipPath: revealClip(writeProgress) }}>
+          <span
+            style={{
+              display: "inline-block",
+              fontFamily: HAND_FONT,
+              fontSize: 42,
+              fontWeight: 600,
+              letterSpacing: 0.4,
+              lineHeight: 1.05,
+              whiteSpace: "nowrap",
+              color: COLORS.emerald,
+              textShadow: "0 2px 8px rgba(5, 150, 105, 0.18)",
+            }}
+          >
+            {title}
+          </span>
+        </div>
+
+        <span
+          style={{
+            position: "absolute",
+            left: `${writeProgress * 100}%`,
+            top: "54%",
+            width: 7,
+            height: 7,
+            borderRadius: 999,
+            backgroundColor: COLORS.emerald,
+            boxShadow: "0 0 10px rgba(5, 150, 105, 0.65)",
+            opacity: penOpacity,
+            translate: "-50% -50%",
+          }}
+        />
+      </div>
+
+      <svg
+        width={425}
+        height={20}
+        viewBox="0 0 620 20"
+        fill="none"
+        style={{
+          display: "block",
+          marginTop: -2,
+          marginLeft: 2,
+          overflow: "visible",
+        }}
+      >
+        <path
+          d="M4 10 C 96 3, 186 16, 298 9 C 402 3, 512 14, 616 7"
+          stroke={COLORS.emerald}
+          strokeWidth={3.6}
+          strokeLinecap="round"
+          pathLength={1}
+          strokeDasharray="1"
+          strokeDashoffset={1 - underlineProgress}
+        />
+      </svg>
+
+      <div style={{ marginTop: 54 }}>
+        <div
+          style={{
+            fontFamily: HAND_FONT,
+            fontSize: 34,
+            fontWeight: 600,
+            letterSpacing: -0.6,
+            color: COLORS.primary,
+            fontVariantNumeric: "tabular-nums",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <span
+            style={{
+              display: "inline-block",
+              clipPath: revealClip(principalIn),
+            }}
+          >
+            {formatUSD(principal)}
+          </span>
+          <span
+            style={{
+              display: "inline-block",
+              marginLeft: 12,
+              clipPath: revealClip(rateIn),
+            }}
+          >
+            × 6%{" "}
+            <span
+              style={{
+                fontSize: 27,
+                fontWeight: 500,
+                letterSpacing: 0,
+                color: COLORS.muted,
+              }}
+            >
+              annual interest
+            </span>
+          </span>
+        </div>
+
+        <div
+          style={{
+            marginTop: 54,
+            display: "flex",
+            alignItems: "baseline",
+            gap: 12,
+            opacity: resultIn,
+            translate: `0px ${(1 - resultIn) * 12}px`,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: HAND_FONT,
+              fontSize: 44,
+              fontWeight: 500,
+              color: COLORS.muted,
+            }}
+          >
+            =
+          </span>
+          <span
+            style={{
+              position: "relative",
+              display: "inline-block",
+              fontFamily: HAND_FONT,
+              fontSize: 64,
+              fontWeight: 800,
+              letterSpacing: -1.5,
+              color: COLORS.emerald,
+              fontVariantNumeric: "tabular-nums",
+              scale: 0.86 + 0.14 * resultPop,
+              transformOrigin: "left center",
+            }}
+          >
+            <span
+              style={{
+                display: "inline-block",
+                clipPath: revealClip(resultIn),
+              }}
+            >
+              {formatUSD(annualInterest)}
+            </span>
+            <svg
+              width={314}
+              height={134}
+              viewBox="0 0 280 120"
+              fill="none"
+              style={{
+                position: "absolute",
+                left: -40,
+                top: -27,
+                overflow: "visible",
+              }}
+            >
+              <path
+                d="M16 62 C 20 28, 76 10, 142 11 C 208 12, 264 26, 262 60 C 260 94, 198 112, 128 110 C 60 108, 10 92, 14 62 C 18 38, 48 22, 86 15"
+                stroke={COLORS.amber}
+                strokeWidth={3.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                pathLength={1}
+                strokeDasharray="1"
+                strokeDashoffset={1 - circleProgress}
+              />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};

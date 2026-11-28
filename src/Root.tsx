@@ -10,7 +10,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="Scene01-IntroAndHook"
         component={Scene01_IntroAndHook}
-        durationInFrames={2280}
+        durationInFrames={3220}
         fps={30}
         width={1920}
         height={1080}
@@ -18,7 +18,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="HookComparison"
         component={HookComparison}
-        durationInFrames={1860}
+        durationInFrames={2800}
         fps={30}
         width={1920}
         height={1080}

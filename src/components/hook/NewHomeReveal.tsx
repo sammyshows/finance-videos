@@ -58,6 +58,17 @@ export const NewHomeReveal: React.FC = () => {
 
   const houseScale = reveal * (1 + 0.06 * impact + 0.1 * landing);
 
+  const fadeOut = interpolate(
+    frame,
+    [TIMING.newHomeOutStart, TIMING.newHomeOutEnd],
+    [1, 0],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.in(Easing.cubic),
+    },
+  );
+
   return (
     <div
       style={{
@@ -66,6 +77,7 @@ export const NewHomeReveal: React.FC = () => {
         top: NEW_HOME.centerY,
         width: 0,
         height: 0,
+        opacity: fadeOut,
       }}
     >
       <div
@@ -79,7 +91,7 @@ export const NewHomeReveal: React.FC = () => {
           scale: houseScale,
           translate: `0px ${(1 - reveal) * 26}px`,
           transformOrigin: "center bottom",
-          filter: "drop-shadow(0 24px 40px rgba(0, 0, 0, 0.45))",
+          filter: "drop-shadow(0 18px 30px rgba(15, 23, 42, 0.2))",
         }}
       >
         <HouseGraphic size={NEW_HOME.houseSize} />
@@ -106,8 +118,8 @@ export const NewHomeReveal: React.FC = () => {
             borderRadius: 999,
             backgroundColor: COLORS.amber,
             color: "#3B2205",
-            border: "2px solid rgba(248, 250, 252, 0.24)",
-            boxShadow: "0 12px 34px rgba(251, 191, 36, 0.4)",
+            border: "2px solid rgba(255, 255, 255, 0.7)",
+            boxShadow: "0 12px 34px rgba(217, 119, 6, 0.35)",
             fontFamily: FONT_FAMILY,
             fontSize: 30,
             fontWeight: 800,

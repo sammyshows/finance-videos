@@ -6,6 +6,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { CashFlowParticles } from "./CashFlowParticles";
+import { DoodleAmount } from "./DoodleAmount";
 import {
   COLORS,
   FONT_FAMILY,
@@ -27,6 +28,9 @@ const OFFSET_GROUP_HEIGHT = OFFSET_TOP + LAYOUT.offsetHeight - OFFSET_GROUP_TOP;
 const OFFSET_GROUP_CENTER_Y = OFFSET_GROUP_TOP + OFFSET_GROUP_HEIGHT / 2;
 
 const OFFSET_TRAVEL = 25;
+
+const OFFSET_ALIGN_START = 252;
+const OFFSET_ALIGN_END = 312;
 
 const DEPOSIT_SEGMENTS = [
   { from: 330, to: 360, start: 0, end: 0.5 },
@@ -69,7 +73,7 @@ export const OffsetLoanVisual: React.FC = () => {
 
   const loanSlideP = interpolate(
     frame,
-    [TIMING.mergeStart, TIMING.mergeEnd],
+    [TIMING.zoomBackStart, TIMING.zoomBackEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -79,6 +83,17 @@ export const OffsetLoanVisual: React.FC = () => {
   );
 
   const loanShiftX = (LAYOUT.leftHomeX - LAYOUT.leftLoanX) * loanSlideP;
+
+  const alignShiftX = interpolate(
+    frame,
+    [OFFSET_ALIGN_START, OFFSET_ALIGN_END],
+    [LAYOUT.leftHomeX - LAYOUT.leftLoanX, 0],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.cubic),
+    },
+  );
 
   const loanProgress = interpolate(frame, [180, 235], [0, 1], {
     extrapolateLeft: "clamp",
@@ -165,6 +180,19 @@ export const OffsetLoanVisual: React.FC = () => {
     },
   );
 
+  const taxSlideProgress = interpolate(
+    frame,
+    [TIMING.taxSlideStart, TIMING.taxSlideEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.cubic),
+    },
+  );
+
+  const taxSlideX = -TIMING.taxSlideDistance * taxSlideProgress;
+
   const doodleStart = 494;
 
   const doodleIn = interpolate(frame, [doodleStart, doodleStart + 8], [0, 1], {
@@ -201,7 +229,7 @@ export const OffsetLoanVisual: React.FC = () => {
         style={{
           position: "absolute",
           inset: 0,
-          translate: `${loanShiftX}px 0px`,
+          translate: `${loanShiftX + alignShiftX + taxSlideX}px 0px`,
         }}
       >
       <div
@@ -211,7 +239,7 @@ export const OffsetLoanVisual: React.FC = () => {
           top: LAYOUT.baselineY + 1,
           width: LAYOUT.barWidth,
           height: 1,
-          backgroundColor: "rgba(148, 163, 184, 0.18)",
+          backgroundColor: "rgba(100, 116, 139, 0.25)",
           opacity: containerIn,
         }}
       />
@@ -260,7 +288,7 @@ export const OffsetLoanVisual: React.FC = () => {
           fontSize: 12,
           fontWeight: 600,
           letterSpacing: 1,
-          color: "rgba(248, 250, 252, 0.55)",
+          color: "rgba(15, 23, 42, 0.55)",
           opacity: containerIn,
         }}
       >
@@ -291,7 +319,7 @@ export const OffsetLoanVisual: React.FC = () => {
             bottom: 0,
             height: Math.max(0, loanHeight - loanGreenHeight),
             backgroundColor: COLORS.blue,
-            boxShadow: "0 0 40px rgba(59, 130, 246, 0.35)",
+            boxShadow: "0 0 40px rgba(37, 99, 235, 0.28)",
           }}
         />
         <div
@@ -305,7 +333,7 @@ export const OffsetLoanVisual: React.FC = () => {
             opacity: 0.4,
             borderBottom:
               loanGreenHeight > 0.5
-                ? "2px solid rgba(52, 211, 153, 0.9)"
+                ? "2px solid rgba(5, 150, 105, 0.9)"
                 : "none",
           }}
         />
@@ -319,10 +347,28 @@ export const OffsetLoanVisual: React.FC = () => {
           width: LAYOUT.barWidth + 24,
           height: 2,
           borderRadius: 2,
-          backgroundColor: "rgba(248, 250, 252, 0.55)",
+          backgroundColor: "rgba(15, 23, 42, 0.55)",
           opacity: containerIn,
         }}
       />
+
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.leftLoanX,
+          top: LOAN_TOP + LAYOUT.barMaxHeight / 2,
+          translate: "-50% -50%",
+          opacity: containerIn,
+        }}
+      >
+        <DoodleAmount
+          text="600k"
+          startFrame={TIMING.amount600Start}
+          color="#FFFFFF"
+          drawFrames={TIMING.amountDrawFrames}
+          fontSize={38}
+        />
+      </div>
       </div>
 
       <div
@@ -397,7 +443,7 @@ export const OffsetLoanVisual: React.FC = () => {
               bottom: 0,
               height: offsetHeight,
               backgroundColor: COLORS.emerald,
-              boxShadow: "0 0 34px rgba(16, 185, 129, 0.4)",
+              boxShadow: "0 0 34px rgba(5, 150, 105, 0.35)",
             }}
           />
         </div>
@@ -410,7 +456,7 @@ export const OffsetLoanVisual: React.FC = () => {
             width: LAYOUT.barWidth,
             height: LAYOUT.offsetHeight,
             borderRadius: 16,
-            boxShadow: "0 0 44px 10px rgba(16, 185, 129, 0.55)",
+            boxShadow: "0 0 44px 10px rgba(5, 150, 105, 0.45)",
             opacity: attention,
             pointerEvents: "none",
           }}
@@ -438,7 +484,7 @@ export const OffsetLoanVisual: React.FC = () => {
             letterSpacing: 0.4,
             color: COLORS.amber,
             whiteSpace: "nowrap",
-            textShadow: "0 2px 10px rgba(0, 0, 0, 0.4)",
+            textShadow: "0 2px 10px rgba(15, 23, 42, 0.18)",
           }}
         >
           your money
@@ -470,10 +516,10 @@ export const OffsetLoanVisual: React.FC = () => {
           width: LAYOUT.barWidth + 28,
           height: 2,
           backgroundImage:
-            "repeating-linear-gradient(90deg, rgba(248, 250, 252, 0.85) 0px, rgba(248, 250, 252, 0.85) 9px, transparent 9px, transparent 18px)",
+            "repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.6) 0px, rgba(15, 23, 42, 0.6) 9px, transparent 9px, transparent 18px)",
           opacity: boundaryIn * boundaryOut,
           scale: `${boundaryIn} 1`,
-          translate: `${loanShiftX}px 0px`,
+          translate: `${loanShiftX + alignShiftX + taxSlideX}px 0px`,
           transformOrigin: "left center",
         }}
       />

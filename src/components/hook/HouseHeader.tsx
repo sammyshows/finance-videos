@@ -25,7 +25,7 @@ export const HouseGraphic: React.FC<{ readonly size?: number }> = ({
       viewBox="0 0 120 104"
       fill="none"
     >
-      <ellipse cx="60" cy="98" rx="44" ry="5" fill="rgba(0, 0, 0, 0.35)" />
+      <ellipse cx="60" cy="98" rx="44" ry="5" fill="rgba(15, 23, 42, 0.12)" />
       <rect x="82" y="18" width="12" height="24" rx="2" fill="#B45309" />
       <rect x="80" y="15" width="16" height="5" rx="2" fill="#92400E" />
       <path
@@ -110,9 +110,9 @@ export const HouseHeader: React.FC<Props> = ({
           width: 184,
           height: 148,
           borderRadius: 26,
-          backgroundColor: "rgba(255, 255, 255, 0.03)",
-          border: "1px solid rgba(255, 255, 255, 0.08)",
-          boxShadow: "0 24px 60px rgba(0, 0, 0, 0.35)",
+          backgroundColor: "#FFFFFF",
+          border: "1px solid rgba(15, 23, 42, 0.08)",
+          boxShadow: "0 20px 50px rgba(15, 23, 42, 0.12)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -157,8 +157,8 @@ export const HouseHeader: React.FC<Props> = ({
             padding: "10px 24px",
             borderRadius: 999,
             backgroundColor: isLeft ? COLORS.emerald : COLORS.blue,
-            color: isLeft ? "#04231A" : "#FFFFFF",
-            border: "2px solid rgba(248, 250, 252, 0.22)",
+            color: "#FFFFFF",
+            border: "2px solid rgba(255, 255, 255, 0.65)",
             boxShadow: isLeft
               ? "0 10px 30px rgba(16, 185, 129, 0.35)"
               : "0 10px 30px rgba(59, 130, 246, 0.35)",

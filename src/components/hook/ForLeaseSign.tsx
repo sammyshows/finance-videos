@@ -41,11 +41,11 @@ export const ForLeaseSign: React.FC<Props> = ({ side, startFrame }) => {
         translate: `0px ${(1 - pop) * 12}px`,
         rotate: isLeft ? "-6deg" : "6deg",
         transformOrigin: "center bottom",
-        filter: "drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45))",
+        filter: "drop-shadow(0 10px 16px rgba(15, 23, 42, 0.2))",
       }}
     >
       <svg width={90} height={104} viewBox="0 0 90 104" fill="none">
-        <ellipse cx="45.5" cy="99" rx="17" ry="3.5" fill="rgba(0, 0, 0, 0.4)" />
+        <ellipse cx="45.5" cy="99" rx="17" ry="3.5" fill="rgba(15, 23, 42, 0.15)" />
         <rect x="42" y="42" width="7" height="56" rx="2" fill="#78350F" />
         <rect
           x="5"

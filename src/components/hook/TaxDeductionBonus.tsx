@@ -1,0 +1,75 @@
+import {
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { COLORS, TIMING } from "./constants";
+
+const HAND_FONT =
+  "'Bradley Hand', 'Segoe Print', 'Noteworthy', 'Comic Sans MS', cursive";
+
+export const TaxDeductionBonus: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const pop = spring({
+    frame: frame - TIMING.bonusStart,
+    fps,
+    config: { damping: 9, stiffness: 170, mass: 0.7 },
+  });
+
+  const opacity = interpolate(
+    frame,
+    [TIMING.bonusStart, TIMING.bonusStart + 5],
+    [0, 1],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 425,
+        top: 800,
+        opacity,
+        scale: 0.55 + 0.45 * pop,
+        transformOrigin: "left top",
+        pointerEvents: "none",
+      }}
+    >
+      <span
+        style={{
+          display: "inline-block",
+          fontFamily: HAND_FONT,
+          fontSize: 64,
+          fontWeight: 800,
+          letterSpacing: -1,
+          lineHeight: 1,
+          whiteSpace: "nowrap",
+          color: COLORS.emerald,
+          textShadow: "0 6px 24px rgba(5, 150, 105, 0.3)",
+        }}
+      >
+        +$9,000
+      </span>
+      <span
+        style={{
+          display: "inline-block",
+          marginLeft: 16,
+          fontFamily: HAND_FONT,
+          fontSize: 38,
+          fontWeight: 700,
+          letterSpacing: -0.5,
+          lineHeight: 1,
+          whiteSpace: "nowrap",
+          color: COLORS.emerald,
+          textShadow: "0 6px 24px rgba(5, 150, 105, 0.3)",
+        }}
+      >
+        {" "}
+        tax deduction
+      </span>
+    </div>
+  );
+};

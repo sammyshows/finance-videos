@@ -6,10 +6,14 @@ import {
   useVideoConfig,
 } from "remotion";
 import { CashFlowParticles } from "./CashFlowParticles";
+import { DoodleAmount } from "./DoodleAmount";
 import { COLORS, FONT_FAMILY, LAYOUT, TIMING, formatUSD } from "./constants";
 
 const LOAN_LEFT = LAYOUT.rightLoanX - LAYOUT.barWidth / 2;
 const LOAN_TOP = LAYOUT.baselineY - LAYOUT.barMaxHeight;
+const BRACKET_GAP = 18;
+const BRACKET_CAP = 22;
+const BRACKET_X = LOAN_LEFT - BRACKET_GAP - BRACKET_CAP;
 
 export const RedrawLoanVisual: React.FC = () => {
   const frame = useCurrentFrame();
@@ -78,8 +82,45 @@ export const RedrawLoanVisual: React.FC = () => {
 
   const balanceScale = 1 + 0.5 * pulseUp * (1 - pulseDown);
 
+  const slideProgress = interpolate(
+    frame,
+    [TIMING.taxSlideStart, TIMING.taxSlideEnd],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.cubic),
+    },
+  );
+
+  const slideX = TIMING.taxSlideDistance * slideProgress;
+
+  const bracketDraw = interpolate(
+    frame,
+    [TIMING.measureBracketStart, TIMING.measureBracketStart + TIMING.measureBracketDraw],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
+
+  const bracketOpacity = interpolate(
+    frame,
+    [TIMING.measureBracketStart, TIMING.measureBracketStart + 4],
+    [0, 1],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
   return (
-    <div style={{ position: "absolute", inset: 0 }}>
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        translate: `${slideX}px 0px`,
+      }}
+    >
       <div
         style={{
           position: "absolute",
@@ -87,7 +128,7 @@ export const RedrawLoanVisual: React.FC = () => {
           top: LAYOUT.baselineY + 1,
           width: LAYOUT.barWidth,
           height: 1,
-          backgroundColor: "rgba(148, 163, 184, 0.18)",
+          backgroundColor: "rgba(100, 116, 139, 0.25)",
           opacity: containerIn,
         }}
       />
@@ -140,7 +181,7 @@ export const RedrawLoanVisual: React.FC = () => {
           fontSize: 12,
           fontWeight: 600,
           letterSpacing: 1,
-          color: "rgba(248, 250, 252, 0.55)",
+          color: "rgba(15, 23, 42, 0.55)",
           opacity: containerIn,
         }}
       >
@@ -187,7 +228,7 @@ export const RedrawLoanVisual: React.FC = () => {
             bottom: 0,
             height: baseHeight,
             backgroundColor: COLORS.blue,
-            boxShadow: "0 0 40px rgba(59, 130, 246, 0.35)",
+            boxShadow: "0 0 40px rgba(37, 99, 235, 0.28)",
           }}
         />
         <div
@@ -199,7 +240,7 @@ export const RedrawLoanVisual: React.FC = () => {
             height: addedHeight,
             backgroundColor: COLORS.yellow,
             boxShadow:
-              addedHeight > 0.5 ? "0 0 34px rgba(250, 204, 21, 0.5)" : "none",
+              addedHeight > 0.5 ? "0 0 34px rgba(245, 158, 11, 0.45)" : "none",
           }}
         />
       </div>
@@ -212,10 +253,48 @@ export const RedrawLoanVisual: React.FC = () => {
           width: LAYOUT.barWidth + 24,
           height: 2,
           borderRadius: 2,
-          backgroundColor: "rgba(248, 250, 252, 0.55)",
+          backgroundColor: "rgba(15, 23, 42, 0.55)",
           opacity: containerIn,
         }}
       />
+
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.rightLoanX,
+          top: LOAN_TOP + LAYOUT.offsetHeight / 2,
+          translate: "-50% -50%",
+          opacity: containerIn,
+        }}
+      >
+        <DoodleAmount
+          text="150k"
+          startFrame={TIMING.amount150Start}
+          color="#FFFFFF"
+          drawFrames={TIMING.amountDrawFrames}
+          fontSize={38}
+          rotate={-5}
+        />
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: LAYOUT.rightLoanX,
+          top: LOAN_TOP + LAYOUT.offsetHeight +
+            (LAYOUT.barMaxHeight - LAYOUT.offsetHeight) / 2,
+          translate: "-50% -50%",
+          opacity: containerIn,
+        }}
+      >
+        <DoodleAmount
+          text="450k"
+          startFrame={TIMING.amount450Start}
+          color="#FFFFFF"
+          drawFrames={TIMING.amountDrawFrames}
+          fontSize={38}
+        />
+      </div>
 
       <CashFlowParticles
         startFrame={630}
@@ -228,6 +307,53 @@ export const RedrawLoanVisual: React.FC = () => {
         }
         color={COLORS.emerald}
       />
+
+      <svg
+        width={BRACKET_CAP + 4}
+        height={LAYOUT.offsetHeight + 4}
+        viewBox={`0 0 ${BRACKET_CAP + 4} ${LAYOUT.offsetHeight + 4}`}
+        fill="none"
+        style={{
+          position: "absolute",
+          left: BRACKET_X,
+          top: LOAN_TOP - 2,
+          overflow: "visible",
+          opacity: bracketOpacity,
+          filter: "drop-shadow(0 2px 4px rgba(15, 23, 42, 0.15))",
+        }}
+      >
+        <path
+          d={`M ${BRACKET_CAP + 2} 2 L 2 2 L 2 ${
+            LAYOUT.offsetHeight + 2
+          } L ${BRACKET_CAP + 2} ${LAYOUT.offsetHeight + 2}`}
+          stroke={COLORS.primary}
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pathLength={1}
+          strokeDasharray="1"
+          strokeDashoffset={1 - bracketDraw}
+        />
+      </svg>
+
+      <div
+        style={{
+          position: "absolute",
+          left: BRACKET_X - 8,
+          top: LOAN_TOP + LAYOUT.offsetHeight / 2,
+          translate: "-100% -50%",
+          textAlign: "right",
+        }}
+      >
+        <DoodleAmount
+          text={"private use\n(not deductible)"}
+          startFrame={TIMING.measureNoteStart}
+          color={COLORS.primary}
+          drawFrames={18}
+          fontSize={20}
+          rotate={-5}
+        />
+      </div>
     </div>
   );
 };

@@ -43,7 +43,7 @@ export const HandDrawnArrow: React.FC<Props> = ({
   const loanShiftX = slideWithLoan
     ? interpolate(
         frame,
-        [TIMING.mergeStart, TIMING.mergeEnd],
+        [TIMING.zoomBackStart, TIMING.zoomBackEnd],
         [0, LAYOUT.leftHomeX - LAYOUT.leftLoanX],
         {
           extrapolateLeft: "clamp",

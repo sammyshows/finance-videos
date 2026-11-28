@@ -8,11 +8,20 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { COLORS, FONT_FAMILY } from "./components/hook/constants";
+import { FONT_FAMILY } from "./components/hook/constants";
+import { CanvasBackground } from "./components/primitives/CanvasBackground";
 
 const CORAL = "#EF4444";
 const SLATE_300 = "#CBD5E1";
 const TEXT_SHADOW = "0 8px 30px rgba(0, 0, 0, 0.6)";
+
+const COLD = {
+  primary: "#F8FAFC",
+  muted: "#94A3B8",
+  emerald: "#10B981",
+  blue: "#3B82F6",
+  amber: "#FBBF24",
+} as const;
 
 const SetupText: React.FC = () => {
   const frame = useCurrentFrame();
@@ -58,9 +67,9 @@ const SetupText: React.FC = () => {
           filter: `blur(${interpolate(headline, [0, 1], [8, 0])}px)`,
         }}
       >
-        <span style={{ color: COLORS.emerald }}>100% OFFSET</span>
-        <span style={{ color: COLORS.muted }}>vs</span>
-        <span style={{ color: COLORS.blue }}>REDRAW</span>
+        <span style={{ color: COLD.emerald }}>100% OFFSET</span>
+        <span style={{ color: COLD.muted }}>vs</span>
+        <span style={{ color: COLD.blue }}>REDRAW</span>
       </div>
 
       <div
@@ -74,7 +83,7 @@ const SetupText: React.FC = () => {
           fontSize: 32,
           fontWeight: 700,
           letterSpacing: "0.12em",
-          color: COLORS.primary,
+          color: COLD.primary,
           textShadow: TEXT_SHADOW,
           opacity: sub * exit,
           translate: interpolate(sub, [0, 1], ["0px 24px", "0px 0px"]),
@@ -129,7 +138,7 @@ const StatBadge: React.FC<{
           fontSize: 20,
           fontWeight: 600,
           letterSpacing: "0.16em",
-          color: COLORS.muted,
+          color: COLD.muted,
         }}
       >
         {label}
@@ -174,14 +183,14 @@ const Stakes: React.FC = () => {
         <StatBadge
           value="$600,000"
           label="HOME LOAN"
-          valueColor={COLORS.primary}
+          valueColor={COLD.primary}
           progress={left}
           exit={exit}
         />
         <StatBadge
           value="$150,000"
           label="CASH BUFFER"
-          valueColor={COLORS.emerald}
+          valueColor={COLD.emerald}
           progress={right}
           exit={exit}
         />
@@ -199,7 +208,7 @@ const Stakes: React.FC = () => {
           fontSize: 30,
           fontWeight: 700,
           letterSpacing: "0.04em",
-          color: COLORS.primary,
+          color: COLD.primary,
           textShadow: TEXT_SHADOW,
           opacity: banner * exit,
           translate: interpolate(banner, [0, 1], ["0px 30px", "0px 0px"]),
@@ -207,7 +216,7 @@ const Stakes: React.FC = () => {
         }}
       >
         INTEREST CHARGED ON:{" "}
-        <span style={{ color: COLORS.amber, fontWeight: 800 }}>$450,000</span>
+        <span style={{ color: COLD.amber, fontWeight: 800 }}>$450,000</span>
       </div>
     </AbsoluteFill>
   );
@@ -328,11 +337,11 @@ export const ColdOpenIntro: React.FC = () => {
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
         fontFamily: FONT_FAMILY,
         overflow: "hidden",
       }}
     >
+      <CanvasBackground />
       <AbsoluteFill
         style={{
           scale: interpolate(frame, [0, 420], [1, 1.07], {
@@ -364,9 +373,9 @@ export const ColdOpenIntro: React.FC = () => {
       <Hook />
       <SoundDesign />
 
-      <AbsoluteFill
-        style={{ backgroundColor: COLORS.background, opacity: fadeToCanvas }}
-      />
+      <AbsoluteFill style={{ opacity: fadeToCanvas }}>
+        <CanvasBackground />
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

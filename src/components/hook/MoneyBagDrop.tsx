@@ -182,7 +182,7 @@ export const MoneyBagDrop: React.FC = () => {
           scale: `${scaleX} ${scaleY}`,
           opacity: mergeOpacity,
           transformOrigin: "center bottom",
-          filter: `drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 ${24 * attention}px rgba(251, 191, 36, ${0.6 * attention}))`,
+          filter: `drop-shadow(0 14px 20px rgba(15, 23, 42, 0.2)) drop-shadow(0 0 ${24 * attention}px rgba(217, 119, 6, ${0.5 * attention}))`,
         }}
       >
         <MoneyBag />

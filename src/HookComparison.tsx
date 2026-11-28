@@ -1,13 +1,22 @@
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, Sequence, staticFile } from "remotion";
+import {
+  AbsoluteFill,
+  Sequence,
+  interpolate,
+  staticFile,
+  useCurrentFrame,
+} from "remotion";
+import { CanvasBackground } from "./components/primitives/CanvasBackground";
 import { CameraRig } from "./components/hook/CameraRig";
-import { COLORS, FONT_FAMILY, NEW_HOME, TIMING } from "./components/hook/constants";
+import { FONT_FAMILY, NEW_HOME, TIMING } from "./components/hook/constants";
 import { HandDrawnArrow } from "./components/hook/HandDrawnArrow";
 import { HouseHeader } from "./components/hook/HouseHeader";
 import { MoneyBagDrop } from "./components/hook/MoneyBagDrop";
 import { NewHomeReveal } from "./components/hook/NewHomeReveal";
 import { OffsetLoanVisual } from "./components/hook/OffsetLoanVisual";
 import { RedrawLoanVisual } from "./components/hook/RedrawLoanVisual";
+import { TaxDeductibleInterest } from "./components/hook/TaxDeductibleInterest";
+import { TaxDeductionBonus } from "./components/hook/TaxDeductionBonus";
 
 const SoundDesign: React.FC = () => {
   return (
@@ -29,6 +38,9 @@ const SoundDesign: React.FC = () => {
       </Sequence>
       <Sequence from={180} durationInFrames={40}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={252} durationInFrames={60}>
+        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
       <Sequence from={320} durationInFrames={30}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
@@ -78,34 +90,94 @@ const SoundDesign: React.FC = () => {
       <Sequence from={TIMING.offsetCollapseStart} durationInFrames={45}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.18} />
       </Sequence>
+      <Sequence from={TIMING.amount600Start} durationInFrames={30}>
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={TIMING.amount150Start} durationInFrames={30}>
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={TIMING.amount450Start} durationInFrames={30}>
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
+      </Sequence>
       <Sequence from={TIMING.forLease} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
       </Sequence>
       <Sequence from={TIMING.forLease + 6} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} from={1} />
       </Sequence>
+      <Sequence from={TIMING.focusStart} durationInFrames={80}>
+        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={TIMING.taxWriteStart} durationInFrames={60}>
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={TIMING.taxUnderlineStart} durationInFrames={30}>
+        <Audio src={staticFile("sfx/marker-line.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={TIMING.taxPrincipalStart} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.18} />
+      </Sequence>
+      <Sequence from={TIMING.taxRateStart} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.18} />
+      </Sequence>
+      <Sequence from={TIMING.taxResultStart} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
+      </Sequence>
+      <Sequence from={TIMING.redrawFocusStart} durationInFrames={90}>
+        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={TIMING.measureBracketStart} durationInFrames={30}>
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.18} />
+      </Sequence>
+      <Sequence from={TIMING.redrawTaxWriteStart} durationInFrames={60}>
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={TIMING.redrawTaxUnderlineStart} durationInFrames={30}>
+        <Audio src={staticFile("sfx/marker-line.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={TIMING.redrawTaxPrincipalStart} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.18} />
+      </Sequence>
+      <Sequence from={TIMING.redrawTaxRateStart} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.18} />
+      </Sequence>
+      <Sequence from={TIMING.redrawTaxResultStart} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
+      </Sequence>
+      <Sequence from={TIMING.bothZoomStart} durationInFrames={60}>
+        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={TIMING.circleLeftStart} durationInFrames={40}>
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.18} />
+      </Sequence>
+      <Sequence from={TIMING.circleRightStart} durationInFrames={40}>
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.18} />
+      </Sequence>
+      <Sequence from={TIMING.bonusStart} durationInFrames={40}>
+        <Audio src={staticFile("sfx/ding.wav")} volume={0.28} />
+      </Sequence>
     </>
   );
 };
 
 export const HookComparison: React.FC = () => {
+  const frame = useCurrentFrame();
+
+  const dividerOpacity = interpolate(
+    frame,
+    [TIMING.focusStart, TIMING.focusEnd],
+    [1, 0.12],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.background,
         fontFamily: FONT_FAMILY,
         overflow: "hidden",
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          backgroundImage:
-            "radial-gradient(rgba(255, 255, 255, 0.04) 1.4px, transparent 1.4px)",
-          backgroundSize: "30px 30px",
-        }}
-      />
+      <CanvasBackground />
 
       <CameraRig>
         <div
@@ -115,8 +187,9 @@ export const HookComparison: React.FC = () => {
             top: 70,
             width: 1,
             height: 940,
+            opacity: dividerOpacity,
             background:
-              "linear-gradient(180deg, rgba(148, 163, 184, 0) 0%, rgba(148, 163, 184, 0.22) 12%, rgba(148, 163, 184, 0.22) 88%, rgba(148, 163, 184, 0) 100%)",
+              "linear-gradient(180deg, rgba(148, 163, 184, 0) 0%, rgba(100, 116, 139, 0.28) 12%, rgba(100, 116, 139, 0.28) 88%, rgba(148, 163, 184, 0) 100%)",
           }}
         />
         <div
@@ -126,8 +199,9 @@ export const HookComparison: React.FC = () => {
             top: 70,
             width: 1,
             height: 940,
+            opacity: dividerOpacity,
             background:
-              "linear-gradient(180deg, rgba(148, 163, 184, 0) 0%, rgba(148, 163, 184, 0.22) 12%, rgba(148, 163, 184, 0.22) 88%, rgba(148, 163, 184, 0) 100%)",
+              "linear-gradient(180deg, rgba(148, 163, 184, 0) 0%, rgba(100, 116, 139, 0.28) 12%, rgba(100, 116, 139, 0.28) 88%, rgba(148, 163, 184, 0) 100%)",
           }}
         />
 
@@ -164,6 +238,35 @@ export const HookComparison: React.FC = () => {
           textFrame={850}
           fadeOutFrame={TIMING.textFadeOut}
         />
+
+        <TaxDeductibleInterest
+          left={315}
+          top={510}
+          circleStart={TIMING.circleLeftStart}
+          circleEnd={TIMING.circleLeftEnd}
+        />
+        <TaxDeductibleInterest
+          principal={450000}
+          left={1140}
+          top={510}
+          circleStart={TIMING.circleRightStart}
+          circleEnd={TIMING.circleRightEnd}
+          timing={{
+            writeStart: TIMING.redrawTaxWriteStart,
+            writeEnd: TIMING.redrawTaxWriteEnd,
+            underlineStart: TIMING.redrawTaxUnderlineStart,
+            underlineEnd: TIMING.redrawTaxUnderlineEnd,
+            principalStart: TIMING.redrawTaxPrincipalStart,
+            principalEnd: TIMING.redrawTaxPrincipalEnd,
+            rateStart: TIMING.redrawTaxRateStart,
+            rateEnd: TIMING.redrawTaxRateEnd,
+            resultStart: TIMING.redrawTaxResultStart,
+            resultEnd: TIMING.redrawTaxResultEnd,
+            circleStart: TIMING.redrawTaxCircleStart,
+            circleEnd: TIMING.redrawTaxCircleEnd,
+          }}
+        />
+        <TaxDeductionBonus />
       </CameraRig>
 
       <SoundDesign />

@@ -57,7 +57,7 @@ export const InvestmentPropertyText: React.FC = () => {
           opacity: opacityIn * fadeOut,
           scale: 0.6 + 0.4 * pop,
           translate: `0px ${(1 - pop) * 18}px`,
-          textShadow: "0 8px 30px rgba(0, 0, 0, 0.5)",
+          textShadow: "0 8px 30px rgba(15, 23, 42, 0.12)",
         }}
       >
         Investment Property

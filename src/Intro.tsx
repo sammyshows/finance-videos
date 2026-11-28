@@ -8,6 +8,7 @@ import {
   Video,
 } from "remotion";
 import { COLORS, FONT_FAMILY } from "./components/hook/constants";
+import { CanvasBackground } from "./components/primitives/CanvasBackground";
 
 const FOOTAGE = staticFile("footage/melbourne-freeway-timelapse.mp4");
 
@@ -91,7 +92,8 @@ export const Scene1: React.FC = () => {
   const { durationInFrames, fps } = useVideoConfig();
 
   return (
-    <AbsoluteFill style={{ backgroundColor: COLORS.background, overflow: "hidden" }}>
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <CanvasBackground />
       <AbsoluteFill
         style={{
           scale: interpolate(frame, [0, durationInFrames - 1], [1, 1.08], {
