@@ -28,16 +28,17 @@ import {
   formatUSD,
 } from "./components/hook/constants";
 
-const BADGE_SLAM_START = 4;
-const BADGE_IMPACT = 12;
-const FOR_LEASE_FRAME = 34;
+const REVERSE_CAR_START = 0;
+const REVERSE_CAR_END = 140;
+const BADGE_SLAM_START = 200;
+const BADGE_IMPACT = 212;
+const FOR_LEASE_FRAME = 260;
 const PAUSE_END = FOR_LEASE_FRAME + 60;
 const RAMP_FRAMES = 18;
 const MERGE_BEGIN_LOCAL = PAUSE_END + RAMP_FRAMES;
-const ARROW_FADE_SCENE = TIMING.mergeStart;
-const COLLAPSE_SCENE_START = ARROW_FADE_SCENE + 18;
-const COLLAPSE_SCENE_END =
-  COLLAPSE_SCENE_START + (TIMING.offsetCollapseEnd - TIMING.offsetCollapseStart);
+const ARROW_FADE_SCENE = TIMING.offsetCollapseStart;
+const COLLAPSE_SCENE_START = TIMING.offsetCollapseStart;
+const COLLAPSE_SCENE_END = TIMING.offsetCollapseEnd;
 const MERGE_END_SCENE = COLLAPSE_SCENE_END + 7;
 
 const MERGE_END_LOCAL =
@@ -456,6 +457,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         arrowFadeFrame={ARROW_FADE_SCENE}
         offsetCollapseStart={COLLAPSE_SCENE_START}
         offsetCollapseEnd={COLLAPSE_SCENE_END}
+        offsetFadeFrame={TIMING.offsetCollapseEnd - 12}
         newHomeExitFrame={localFrame}
         newHomeExitStart={HOUSE_EXIT_LOCAL}
         loanSlideOffset={extraLoanSlideX}
@@ -465,6 +467,11 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         redrawSplitOffsetX={SPLIT_OFFSET_X}
         redrawPrivateBarScale={privateBarScale}
         dividerFade={dividerFade}
+        reverseCar={{
+          frame: localFrame,
+          startFrame: REVERSE_CAR_START,
+          endFrame: REVERSE_CAR_END,
+        }}
       />
 
       <CameraRig customFrame={cameraFrame}>
@@ -785,6 +792,9 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         />
       </CameraRig>
 
+      <Sequence from={REVERSE_CAR_START} durationInFrames={REVERSE_CAR_END - REVERSE_CAR_START}>
+        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
+      </Sequence>
       <Sequence from={BADGE_IMPACT} durationInFrames={30}>
         <Audio src={staticFile("sfx/metal-impact.wav")} volume={0.34} />
       </Sequence>

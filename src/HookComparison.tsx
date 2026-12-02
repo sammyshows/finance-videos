@@ -9,9 +9,10 @@ import {
 } from "remotion";
 import { CanvasBackground } from "./components/primitives/CanvasBackground";
 import { CameraRig } from "./components/hook/CameraRig";
+import { CarDrive } from "./components/hook/CarDrive";
 import { FONT_FAMILY, NEW_HOME, TIMING } from "./components/hook/constants";
 import { HandDrawnArrow } from "./components/hook/HandDrawnArrow";
-import { HouseHeader } from "./components/hook/HouseHeader";
+import { HomeIntro } from "./components/hook/HomeIntro";
 import { MoneyBagDrop } from "./components/hook/MoneyBagDrop";
 import { NewHomeReveal } from "./components/hook/NewHomeReveal";
 import { OffsetLoanVisual } from "./components/hook/OffsetLoanVisual";
@@ -25,7 +26,7 @@ const SoundDesign: React.FC = () => {
       <Sequence durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={12} durationInFrames={20}>
+      <Sequence from={30} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} from={1} />
       </Sequence>
       <Sequence from={70} durationInFrames={20}>
@@ -79,11 +80,11 @@ const SoundDesign: React.FC = () => {
       <Sequence from={TIMING.mergeEnd} durationInFrames={30}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
       </Sequence>
-      <Sequence from={TIMING.arrowFadeStart} durationInFrames={30}>
-        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.16} />
+      <Sequence from={TIMING.carDriveStart} durationInFrames={TIMING.carDriveEnd - TIMING.carDriveStart}>
+        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={TIMING.offsetCollapseStart} durationInFrames={45}>
-        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.18} />
+      <Sequence from={TIMING.investmentBadge + 12} durationInFrames={30}>
+        <Audio src={staticFile("sfx/metal-impact.wav")} volume={0.3} />
       </Sequence>
       <Sequence from={TIMING.amount600Start} durationInFrames={30}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
@@ -162,6 +163,12 @@ type HookComparisonProps = {
   readonly arrowFadeFrame?: number;
   readonly offsetCollapseStart?: number;
   readonly offsetCollapseEnd?: number;
+  readonly offsetFadeFrame?: number;
+  readonly reverseCar?: {
+    readonly frame: number;
+    readonly startFrame: number;
+    readonly endFrame: number;
+  };
   readonly newHomeExitFrame?: number;
   readonly newHomeExitStart?: number;
   readonly loanSlideOffset?: number;
@@ -180,6 +187,8 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
   arrowFadeFrame,
   offsetCollapseStart,
   offsetCollapseEnd,
+  offsetFadeFrame,
+  reverseCar,
   newHomeExitFrame,
   newHomeExitStart,
   loanSlideOffset,
@@ -230,20 +239,24 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
             }}
           />
 
-          <MoneyBagDrop attention={attention} />
-          <HouseHeader
-            side="left"
-            centerX={480}
-            startFrame={0}
-            badgeFrame={70}
-            forLeaseFrame={TIMING.forLease}
+          <CarDrive
+            frame={frame}
+            startFrame={TIMING.carDriveStart}
+            endFrame={TIMING.carDriveEnd}
           />
-          <HouseHeader
-            side="right"
-            centerX={1440}
-            startFrame={12}
-            badgeFrame={100}
+          {reverseCar ? (
+            <CarDrive
+              frame={reverseCar.frame}
+              startFrame={reverseCar.startFrame}
+              endFrame={reverseCar.endFrame}
+              reverse
+            />
+          ) : null}
+          <MoneyBagDrop attention={attention} />
+          <HomeIntro
             forLeaseFrame={TIMING.forLease}
+            exitFrameOverride={newHomeExitFrame}
+            exitStartFrame={newHomeExitStart}
           />
 
           <OffsetLoanVisual
@@ -251,6 +264,7 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
             arrowFadeFrame={arrowFadeFrame}
             collapseStart={offsetCollapseStart}
             collapseEnd={offsetCollapseEnd}
+            fadeStart={offsetFadeFrame}
             extraLoanSlideX={loanSlideOffset}
           />
           <RedrawLoanVisual
@@ -269,7 +283,7 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
             side="left"
             startFrame={520}
             textFrame={600}
-            fadeOutFrame={arrowFadeFrame ?? TIMING.arrowFadeStart}
+            fadeOutFrame={arrowFadeFrame ?? TIMING.offsetCollapseStart}
             slideWithLoan
           />
           <HandDrawnArrow

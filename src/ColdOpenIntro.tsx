@@ -282,7 +282,7 @@ const Hook: React.FC = () => {
           scale: interpolate(warning, [0, 1], [0.8, 1]),
         }}
       >
-        $31,200 ATO TAX TRAP
+        $10,000 TAX TRAP
       </div>
     </AbsoluteFill>
   );

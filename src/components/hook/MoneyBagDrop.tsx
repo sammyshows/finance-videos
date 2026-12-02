@@ -113,7 +113,6 @@ export const MoneyBagDrop: React.FC<MoneyBagDropProps> = ({
   const attention = attentionEnabled
     ? attentionRamp(frame, TIMING.bagAttention)
     : 0;
-  const attentionScale = 1 + 0.16 * attention;
 
   const mergeP = interpolate(
     frame,
@@ -177,13 +176,11 @@ export const MoneyBagDrop: React.FC<MoneyBagDropProps> = ({
   const scaleX =
     popScale *
     (1 + 0.3 * squash) *
-    attentionScale *
     mergeScale *
     hopScaleX;
   const scaleY =
     popScale *
     (1 - 0.3 * squash) *
-    attentionScale *
     mergeScale *
     hopScaleY;
 
