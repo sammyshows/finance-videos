@@ -298,7 +298,7 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
           opacity: containerIn,
         }}
       >
-        $600k cap
+        $800k cap
       </div>
 
       <div
@@ -368,7 +368,7 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
         }}
       >
         <DoodleAmount
-          text="600k"
+          text="800k"
           startFrame={TIMING.amount600Start}
           color="#FFFFFF"
           drawFrames={TIMING.amountDrawFrames}

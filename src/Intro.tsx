@@ -78,7 +78,7 @@ const KineticLoanText: React.FC = () => {
         }}
       />
       <KineticWord delay={10} fontSize={164} letterSpacing="-0.045em">
-        $600,000
+        $800,000
       </KineticWord>
       <KineticWord delay={18} fontSize={164} letterSpacing="-0.045em">
         Loan

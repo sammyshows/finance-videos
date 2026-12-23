@@ -11,7 +11,7 @@ const HAND_FONT =
   "'Bradley Hand', 'Segoe Print', 'Noteworthy', 'Comic Sans MS', cursive";
 
 const TITLE = "Tax Deductible Interest";
-const LOAN_PRINCIPAL = 600000;
+const LOAN_PRINCIPAL = 800000;
 const ANNUAL_RATE = 0.06;
 
 export type TaxMathTiming = {

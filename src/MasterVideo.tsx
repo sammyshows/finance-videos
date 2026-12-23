@@ -1,4 +1,10 @@
-import { AbsoluteFill, Sequence } from "remotion";
+import {
+  AbsoluteFill,
+  Sequence,
+  interpolate,
+  useCurrentFrame,
+} from "remotion";
+import { CanvasBackground } from "./components/primitives/CanvasBackground";
 import { ColdOpenIntro } from "./ColdOpenIntro";
 import { Scene03TaxTrap } from "./Scene03TaxTrap";
 import {
@@ -6,16 +12,47 @@ import {
   INVESTMENT_PROPERTY_DURATION,
 } from "./Scene04_InvestmentProperty";
 import {
+  ClosingScene,
+  CLOSING_SCENE_DURATION,
+  TRANSITION_FRAMES,
+} from "./ClosingScene";
+import {
   HOOK_COMPARISON_DURATION_IN_FRAMES,
   REWIND_DURATION_IN_FRAMES,
 } from "./components/hook/constants";
 
-const COLD_OPEN_DURATION = 420;
+const COLD_OPEN_DURATION = 425;
 const TAX_TRAP_DURATION =
   HOOK_COMPARISON_DURATION_IN_FRAMES + REWIND_DURATION_IN_FRAMES;
-
-export const MASTER_VIDEO_DURATION =
+const PREVIOUS_END =
   COLD_OPEN_DURATION + TAX_TRAP_DURATION + INVESTMENT_PROPERTY_DURATION;
+
+export const MASTER_VIDEO_DURATION = PREVIOUS_END + CLOSING_SCENE_DURATION;
+
+const FadeOutToCanvas: React.FC<{
+  durationInFrames: number;
+  children: React.ReactNode;
+}> = ({ durationInFrames, children }) => {
+  const frame = useCurrentFrame();
+  const start = durationInFrames - TRANSITION_FRAMES;
+  const opacity = interpolate(frame, [start, durationInFrames], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const translateY = interpolate(frame, [start, durationInFrames], [0, -12], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  return (
+    <AbsoluteFill>
+      <CanvasBackground />
+      <AbsoluteFill style={{ opacity, translate: `0px ${translateY}px` }}>
+        {children}
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
 
 export const MasterVideo: React.FC = () => {
   return (
@@ -35,7 +72,16 @@ export const MasterVideo: React.FC = () => {
         durationInFrames={INVESTMENT_PROPERTY_DURATION}
         name="Scene 4 - Investment Property"
       >
-        <Scene04_InvestmentProperty />
+        <FadeOutToCanvas durationInFrames={INVESTMENT_PROPERTY_DURATION}>
+          <Scene04_InvestmentProperty />
+        </FadeOutToCanvas>
+      </Sequence>
+      <Sequence
+        from={PREVIOUS_END}
+        durationInFrames={CLOSING_SCENE_DURATION}
+        name="Closing Scene"
+      >
+        <ClosingScene />
       </Sequence>
     </AbsoluteFill>
   );

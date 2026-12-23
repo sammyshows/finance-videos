@@ -58,7 +58,7 @@ export const TaxDeductionBonus: React.FC = () => {
             textShadow: "0 6px 24px rgba(5, 150, 105, 0.3)",
           }}
         >
-          +$9,000
+          +$12,000
         </span>
         <span
           style={{

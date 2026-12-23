@@ -27,8 +27,8 @@ export const LAYOUT = {
   rightLoanX: 1440,
   leftHomeX: 480,
   houseY: 190,
-  loanMax: 600000,
-  offsetMax: 150000,
+  loanMax: 800000,
+  offsetMax: 200000,
   offsetHeight: 110,
 } as const;
 

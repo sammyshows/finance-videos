@@ -180,7 +180,7 @@ const PRIVATE_CHEQUE_HITS = [
   PRIVATE_CHEQUE_HIT_2,
   PRIVATE_CHEQUE_HIT_3,
 ];
-const PRIVATE_LOAN_BASE_VALUE = 450000;
+const PRIVATE_LOAN_BASE_VALUE = 600000;
 const PRIVATE_CHEQUE_PAYMENT = 50000;
 const PRIVATE_SHRINK_PER_HIT = PRIVATE_CHEQUE_PAYMENT / PRIVATE_LOAN_BASE_VALUE;
 const PRIVATE_SHRINK_LEAD = 9;
@@ -623,8 +623,8 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         <TaxDeductibleInterest
           left={1140}
           top={490}
-          principal={150000}
-          resultValue={9000}
+          principal={200000}
+          resultValue={12000}
           timing={RIGHT_MATH_TIMING}
           circleStart={RIGHT_MATH_TIMING.circleStart}
           circleEnd={RIGHT_MATH_TIMING.circleEnd}
@@ -644,7 +644,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
           }}
         >
           <DoodleAmount
-            text="600k"
+            text="800k"
             startFrame={AMOUNT_600_START}
             color="#FFFFFF"
             fontSize={38}
@@ -661,7 +661,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
           }}
         >
           <DoodleAmount
-            text="150k"
+            text="200k"
             startFrame={AMOUNT_150_START}
             color="#FFFFFF"
             fontSize={38}
@@ -682,7 +682,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
           }}
         >
           <DoodleAmount
-            text="450k"
+            text="600k"
             startFrame={AMOUNT_450_START}
             color="#FFFFFF"
             fontSize={38}

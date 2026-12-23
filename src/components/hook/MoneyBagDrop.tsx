@@ -59,7 +59,7 @@ const MoneyBag: React.FC = () => (
       letterSpacing="-0.15"
       fill="#191919"
     >
-      $150k
+      $200k
     </text>
     <path
       stroke="#191919"

@@ -223,7 +223,7 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
           opacity: containerIn * capFade,
         }}
       >
-        $600k cap
+        $800k cap
       </div>
 
       <div
@@ -322,7 +322,7 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
         }}
       >
         <DoodleAmount
-          text="150k"
+          text="200k"
           startFrame={TIMING.amount150Start}
           color="#FFFFFF"
           drawFrames={TIMING.amountDrawFrames}
@@ -342,7 +342,7 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
         }}
       >
         <DoodleAmount
-          text="450k"
+          text="600k"
           startFrame={TIMING.amount450Start}
           color="#FFFFFF"
           drawFrames={TIMING.amountDrawFrames}

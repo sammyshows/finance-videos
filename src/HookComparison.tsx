@@ -300,7 +300,7 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
             circleEnd={TIMING.circleLeftEnd}
           />
           <TaxDeductibleInterest
-            principal={450000}
+            principal={600000}
             left={1140}
             top={510}
             showCircle={false}

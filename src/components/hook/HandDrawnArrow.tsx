@@ -230,7 +230,7 @@ export const HandDrawnArrow: React.FC<Props> = ({
             fontVariantNumeric: "tabular-nums",
           }}
         >
-          $450k
+          $600k
         </div>
       </div>
     </>
