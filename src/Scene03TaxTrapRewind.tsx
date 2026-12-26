@@ -78,13 +78,6 @@ export const Scene03TaxTrapRewind: React.FC = () => {
           }
         />
       </Sequence>
-
-      <Sequence
-        from={REWIND_FADE_OUT_START}
-        durationInFrames={REWIND_DURATION_IN_FRAMES - REWIND_FADE_OUT_START}
-      >
-        <Audio src={staticFile("sfx/rewind-end.wav")} volume={0.24} />
-      </Sequence>
     </AbsoluteFill>
   );
 };

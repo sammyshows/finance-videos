@@ -81,7 +81,7 @@ const RAW_BEATS = {
 
   // ──────────────────── Scene 3a — Hook Comparison ──────────────────────
   hookStart: s(19), // scene opens; house + centre divider appear
-  hookHomeReveal: s(19.5), // house icon reveals at top centre
+  hookHomeReveal: s(19.5), // house icon reveals at top centre 
   hookHomeBadge: s(20), // "HOME" badge drops onto the house
   hookOffsetBadge: s(25), // "OFFSET" badge drops over the left bar
   hookRedrawBadge: s(27.3), // "REDRAW" badge drops over the right bar
@@ -95,52 +95,50 @@ const RAW_BEATS = {
   hookLeftArrow: s(49.5), // left hand-drawn arrow sketches toward the loan
   hookLeftInterestLabel: s(53), // "INTEREST CHARGED ON $600k" label pops
   hookRedrawDrops: s(59.7), // redraw balance drops to $600k (ghost segment)
-  hookRightArrow: s(70), // right hand-drawn arrow sketches in
-  hookRightInterestLabel: s(0), // "$600k" label pops on the right
-  hookNewHomeReveal: s(0), // a second house reveals at bottom centre
-  hookNewHomeBadge: s(0), // "NEW HOME" badge pops on it
-  hookRedrawRegrows: s(0), // redraw bar regrows back to $800k
-  hookMoneyBagLaunch: s(0), // $200k cash bag launches into the air
-  hookMoneyBagLand: s(0), // cash bag lands beside the redraw bar
-  hookMergeToHome: s(0), // cash bag hops across and merges into the new home
-  hookOffsetCollapse: s(0), // offset bar drains/fades as the loan consolidates
-  hookBarSlide: s(0), // loan bar slides over as the offset fades
-  hookCarDrive: s(0), // car drives down the divider
-  hookInvestmentBadge: s(0), // "INVESTMENT" badge slams onto the home
-  hookPropertyTitle: s(0), // "Investment Property" title appears
-  hookForLease: s(0), // "FOR LEASE" sign pops on the home
-  hookPropertyTitleOut: s(0), // "Investment Property" title clears
-  hookAmount600: s(0), // "$600k" handwriting draws on the loan bar
-  hookAmount150: s(0), // "$200k" handwriting draws on the redraw top
-  hookAmount450: s(0), // "$600k" handwriting draws on the redraw base
-  hookHouseExit: s(0), // the home shrinks and exits (focus moves to the bars)
-  hookZoomLeft: s(0), // camera pushes in on the offset side
-  hookTaxWrite: s(0), // "Tax Deductible Interest" title writes on (left)
-  hookTaxUnderline: s(0), // underline sweeps beneath the title
-  hookTaxPrincipal: s(0), // "$800,000" principal writes
-  hookTaxRate: s(0), // "× 6% annual interest" writes
-  hookTaxResult: s(0), // "= $48,000" result pops
-  hookTaxCircle: s(0), // hand-drawn circle around the result
-  hookZoomRight: s(0), // camera pans to the redraw side
-  hookMeasureBracket: s(0), // measurement bracket draws on the redraw bar
-  hookPrivateNote: s(0), // "private use (not deductible)" note writes
-  hookRedrawTaxWrite: s(0), // redraw tax title writes on
-  hookRedrawTaxUnderline: s(0), // underline sweeps on the redraw side
-  hookRedrawTaxPrincipal: s(0), // "$600,000" principal writes
-  hookRedrawTaxRate: s(0), // "× 6%" writes
-  hookRedrawTaxResult: s(0), // "= $36,000" result pops
-  hookRedrawTaxCircle: s(0), // circle around the redraw result
-  hookZoomBoth: s(0), // camera zooms out to show both sides
-  hookCircleLeft: s(0), // circle drawn around the left result
-  hookCircleRight: s(0), // circle drawn around the right result
-  hookBonus: s(0), // "+$12,000 tax deduction with offset" bonus pops
+  hookRightArrow: s(64.5), // right hand-drawn arrow sketches in
+  hookRightInterestLabel: s(65.5), // "$600k" label pops on the right
+  hookNewHomeReveal: s(74.7), // a second house reveals at bottom centre
+  hookNewHomeBadge: s(74.9), // "NEW HOME" badge pops on it
+  hookRedrawRegrows: s(79), // redraw bar regrows back to $800k
+  hookMoneyBagLaunch: s(80.8), // $200k cash bag launches into the air
+  hookMoneyBagLand: s(81.8), // cash bag lands beside the redraw bar
+  hookMergeToHome: s(90.5), // cash bag hops across and merges into the new home
+  hookOffsetCollapse: s(98), // offset bar drains/fades as the loan consolidates
+  hookCarDrive: s(99), // car drives down the divider
+  hookBarSlide: s(100.5), // loan bar slides over as the offset fades
+  hookInvestmentBadge: s(102.5), // "INVESTMENT" badge slams onto the home
+  hookForLease: s(103.5), // "FOR LEASE" sign pops on the home
+  hookAmount600: s(105), // "$600k" handwriting draws on the loan bar
+  hookAmount150: s(105.6), // "$200k" handwriting draws on the redraw top
+  hookAmount450: s(106.2), // "$600k" handwriting draws on the redraw base
+  hookHouseExit: s(113), // the home shrinks and exits (focus moves to the bars)
+  hookZoomLeft: s(113), // camera pushes in on the offset side
+  hookTaxWrite: s(117.5), // "Tax Deductible Interest" title writes on (left)
+  hookTaxUnderline: s(118.5), // underline sweeps beneath the title
+  hookTaxPrincipal: s(123.5), // "$800,000" principal writes
+  hookTaxRate: s(128), // "× 6% annual interest" writes
+  hookTaxResult: s(130), // "= $48,000" result pops
+  hookTaxCircle: s(131), // hand-drawn circle around the result
+  hookZoomRight: s(135), // camera pans to the redraw side
+  hookMeasureBracket: s(147), // measurement bracket draws on the redraw bar
+  hookPrivateNote: s(150), // "private use (not deductible)" note writes
+  hookRedrawTaxWrite: s(156), // redraw tax title writes on
+  hookRedrawTaxUnderline: s(157), // underline sweeps on the redraw side
+  hookRedrawTaxPrincipal: s(157.5), // "$600,000" principal writes
+  hookRedrawTaxRate: s(161.8), // "× 6%" writes
+  hookRedrawTaxResult: s(165), // "= $36,000" result pops
+  hookRedrawTaxCircle: s(166), // circle around the redraw result
+  hookZoomBoth: s(170.5), // camera zooms out to show both sides
+  hookCircleLeft: s(172), // circle drawn around the left result
+  hookCircleRight: s(172.8), // circle drawn around the right result
+  hookBonus: s(173.5), // "+$12,000 tax deduction with offset" bonus pops
 
   // ─────────────────────── Scene 3b — Rewind ────────────────────────────
-  rewindStart: s(0), // VHS rewind overlay kicks in; footage scrolls backward
-  rewindFadeOut: s(0), // rewind overlay fades out to the replayed frame
+  rewindStart: s(200), // VHS rewind overlay kicks in; footage scrolls backward
+  rewindFadeOut: s(200), // rewind overlay fades out to the replayed frame
 
   // ──────────────────── Scene 4 — Investment Property ───────────────────
-  invStart: s(0), // top-down car drives in; scene opens
+  invStart: s(205), // top-down car drives in; scene opens
   invStampSlam: s(0), // "INVESTMENT" stamp slams onto the home
   invForLease: s(0), // "FOR LEASE" sign pops on the home
   invMergeStart: s(0), // merged house starts its transition

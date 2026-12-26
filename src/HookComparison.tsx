@@ -92,17 +92,17 @@ const SoundDesign: React.FC = () => {
       <Sequence from={timing.carDriveStart} durationInFrames={timing.carDriveEnd - timing.carDriveStart}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={timing.investmentBadge + 12} durationInFrames={30}>
-        <Audio src={staticFile("sfx/metal-impact.wav")} volume={0.3} />
+      <Sequence from={timing.investmentBadge + 12} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.26} />
       </Sequence>
       <Sequence from={timing.amount600Start} durationInFrames={30}>
-        <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.12} />
       </Sequence>
       <Sequence from={timing.amount150Start} durationInFrames={30}>
-        <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.12} />
       </Sequence>
       <Sequence from={timing.amount450Start} durationInFrames={30}>
-        <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.12} />
       </Sequence>
       <Sequence from={timing.forLease} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
@@ -148,9 +148,6 @@ const SoundDesign: React.FC = () => {
       </Sequence>
       <Sequence from={timing.redrawTaxResultStart} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
-      </Sequence>
-      <Sequence from={timing.bothZoomStart} durationInFrames={60}>
-        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
       </Sequence>
       <Sequence from={timing.circleLeftStart} durationInFrames={40}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.18} />

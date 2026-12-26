@@ -67,7 +67,11 @@ const FadeOutToCanvas: React.FC<{
 
 export const MasterVideo: React.FC = () => {
   return (
-    <AbsoluteFill>
+    <AbsoluteFill
+      style={{
+        translate: "-2px 0px"
+      }}
+    >
       <Sequence
         from={BEATS.opening}
         durationInFrames={COLD_OPEN_DURATION}

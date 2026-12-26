@@ -126,7 +126,11 @@ export const TIMING = {
 } as const;
 
 export const CASH_BAG_LANDED_FRAME = TIMING.bagThud + 16;
-export const HOOK_COMPARISON_DURATION_IN_FRAMES = 3167;
+// Hook comparison length is driven by the rewind beat, so the rewind follows the
+// voiceover instead of a fixed 3167-frame cut. (rewindStart is parked by the +20s
+// rule until it's filled, which extends the hook to contain all its beats.)
+export const HOOK_COMPARISON_DURATION_IN_FRAMES =
+  BEATS.rewindStart - BEATS.hookStart;
 export const END_OF_HOOK_COMPARISON_FRAME =
   HOOK_COMPARISON_DURATION_IN_FRAMES - 1;
 export const REWIND_DURATION_IN_FRAMES = 90;
@@ -228,8 +232,6 @@ export const HOOK_TIMING = {
   bagAttention: hookLocal(BEATS.hookMoneyBagLand, TIMING.bagThud) + 140,
   investmentBadge: hookLocal(BEATS.hookInvestmentBadge, TIMING.investmentBadge),
   forLease: hookLocal(BEATS.hookForLease, TIMING.forLease),
-  propertyTextIn: hookLocal(BEATS.hookPropertyTitle, TIMING.propertyTextIn),
-  propertyTextOut: hookLocal(BEATS.hookPropertyTitleOut, TIMING.propertyTextOut),
   amount600Start: hookLocal(BEATS.hookAmount600, TIMING.amount600Start),
   amount150Start: hookLocal(BEATS.hookAmount150, TIMING.amount150Start),
   amount450Start: hookLocal(BEATS.hookAmount450, TIMING.amount450Start),
