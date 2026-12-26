@@ -68,8 +68,6 @@ export const ClosingScene: React.FC = () => {
   const cardExitStart = TRANSITION_FRAMES + RULE_CARD_DURATION;
   const cardExitEnd = cardExitStart + CARD_EXIT_FRAMES;
   const cityStart = cardExitStart;
-  const footerInStart = cardExitStart;
-  const footerInEnd = footerInStart + CARD_ENTRANCE_FRAMES;
 
   const entrance = spring({
     frame,
@@ -124,13 +122,6 @@ export const ClosingScene: React.FC = () => {
     frame,
     [taxRuleInStart, taxRuleInEnd],
     [12, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-  );
-
-  const footerOpacity = interpolate(
-    frame,
-    [footerInStart, footerInEnd],
-    [0, 1],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
 
@@ -214,24 +205,6 @@ export const ClosingScene: React.FC = () => {
           </div>
         </div>
       </AbsoluteFill>
-
-      <div
-        style={{
-          position: "absolute",
-          bottom: 64,
-          left: 0,
-          right: 0,
-          textAlign: "center",
-          opacity: footerOpacity,
-          fontSize: 22,
-          fontWeight: 500,
-          letterSpacing: 0.3,
-          color: COLORS.background,
-        }}
-      >
-        General information only — speak with a registered tax agent or mortgage
-        broker.
-      </div>
 
       <Sequence durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />

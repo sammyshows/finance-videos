@@ -38,7 +38,24 @@ const SetupText: React.FC = () => {
   const sameInterest = wordSpring(126);
   const accessMoney = wordSpring(186);
   const taxLine = wordSpring(237);
-  const exit = interpolate(frame, [410, 425], [1, 0], {
+  const agendaOne = wordSpring(405);
+  const agendaTwo = wordSpring(465);
+  const pillsGrow = spring({
+    frame: frame - 345,
+    fps,
+    config: { damping: 11, mass: 0.35, stiffness: 380 },
+  });
+  const pillsShrink = spring({
+    frame: frame - 349,
+    fps,
+    config: { damping: 200, mass: 0.35, stiffness: 380 },
+    durationInFrames: 6,
+  });
+  const exitScale = (1 + 0.06 * pillsGrow) * (1 - pillsShrink);
+  const exitOpacity = 1;
+  const exitTranslateY = -22 * pillsShrink;
+  const exitBlur = 0;
+  const exit = interpolate(frame, [540, 555], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -82,92 +99,191 @@ const SetupText: React.FC = () => {
 
       <div
         style={{
+          position: "relative",
+          width: "100%",
+          height: 330,
           marginTop: 44,
-          padding: "14px 30px",
-          borderRadius: 999,
-          border: "1px solid rgba(255, 255, 255, 0.14)",
-          backgroundColor: "rgba(18, 20, 23, 0.55)",
-          backdropFilter: "blur(12px)",
-          display: "flex",
-          alignItems: "center",
-          gap: 14,
-          fontSize: 32,
-          fontWeight: 700,
-          letterSpacing: "0.12em",
-          color: COLD.primary,
-          textShadow: TEXT_SHADOW,
-          opacity: sameInterest * exit,
-          translate: interpolate(sameInterest, [0, 1], ["0px 24px", "0px 0px"]),
-          scale: interpolate(sameInterest, [0, 1], [0.96, 1]),
         }}
       >
-        <Check
-          size={36}
-          strokeWidth={3.5}
-          color={COLD.emerald}
-          style={{ flexShrink: 0 }}
-        />
-        SAME INTEREST SAVINGS
-      </div>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 30,
+          }}
+        >
+          <div
+            style={{
+              padding: "14px 30px",
+              borderRadius: 999,
+              border: "1px solid rgba(255, 255, 255, 0.14)",
+              backgroundColor: "rgba(18, 20, 23, 0.82)",
+              backdropFilter: "blur(12px)",
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              fontSize: 32,
+              fontWeight: 700,
+              letterSpacing: "0.12em",
+              color: COLD.primary,
+              textShadow: TEXT_SHADOW,
+              opacity: sameInterest * exit * exitOpacity,
+              translate: `0px ${interpolate(sameInterest, [0, 1], [24, 0]) + exitTranslateY}px`,
+              scale: interpolate(sameInterest, [0, 1], [0.96, 1]) * exitScale,
+              filter: `blur(${exitBlur}px)`,
+            }}
+          >
+            <Check
+              size={36}
+              strokeWidth={3.5}
+              color={COLD.emerald}
+              style={{ flexShrink: 0 }}
+            />
+            SAME INTEREST SAVINGS
+          </div>
 
-      <div
-        style={{
-          marginTop: 30,
-          padding: "14px 30px",
-          borderRadius: 999,
-          border: "1px solid rgba(16, 185, 129, 0.4)",
-          backgroundColor: "rgba(18, 20, 23, 0.55)",
-          backdropFilter: "blur(12px)",
-          display: "flex",
-          alignItems: "center",
-          gap: 14,
-          fontSize: 32,
-          fontWeight: 700,
-          letterSpacing: "0.12em",
-          color: COLD.primary,
-          textShadow: TEXT_SHADOW,
-          opacity: accessMoney * exit,
-          translate: interpolate(accessMoney, [0, 1], ["0px 24px", "0px 0px"]),
-          scale: interpolate(accessMoney, [0, 1], [0.96, 1]),
-        }}
-      >
-        <Check
-          size={36}
-          strokeWidth={3.5}
-          color={COLD.emerald}
-          style={{ flexShrink: 0 }}
-        />
-        ACCESS TO YOUR MONEY
-      </div>
+          <div
+            style={{
+              padding: "14px 30px",
+              borderRadius: 999,
+              border: "1px solid rgba(16, 185, 129, 0.4)",
+              backgroundColor: "rgba(18, 20, 23, 0.82)",
+              backdropFilter: "blur(12px)",
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              fontSize: 32,
+              fontWeight: 700,
+              letterSpacing: "0.12em",
+              color: COLD.primary,
+              textShadow: TEXT_SHADOW,
+              opacity: accessMoney * exit * exitOpacity,
+              translate: `0px ${interpolate(accessMoney, [0, 1], [24, 0]) + exitTranslateY}px`,
+              scale: interpolate(accessMoney, [0, 1], [0.96, 1]) * exitScale,
+              filter: `blur(${exitBlur}px)`,
+            }}
+          >
+            <Check
+              size={36}
+              strokeWidth={3.5}
+              color={COLD.emerald}
+              style={{ flexShrink: 0 }}
+            />
+            ACCESS TO YOUR MONEY
+          </div>
 
-      <div
-        style={{
-          marginTop: 30,
-          padding: "14px 30px",
-          borderRadius: 999,
-          border: "1px solid rgba(239, 68, 68, 0.4)",
-          backgroundColor: "rgba(18, 20, 23, 0.55)",
-          backdropFilter: "blur(12px)",
-          display: "flex",
-          alignItems: "center",
-          gap: 14,
-          fontSize: 32,
-          fontWeight: 700,
-          letterSpacing: "0.12em",
-          color: CORAL,
-          textShadow: TEXT_SHADOW,
-          opacity: taxLine * exit,
-          translate: interpolate(taxLine, [0, 1], ["0px 24px", "0px 0px"]),
-          scale: interpolate(taxLine, [0, 1], [0.96, 1]),
-        }}
-      >
-        <X
-          size={36}
-          strokeWidth={3.5}
-          color={CORAL}
-          style={{ flexShrink: 0 }}
-        />
-        EXPENSIVE TAX DIFFERENCE
+          <div
+            style={{
+              padding: "14px 30px",
+              borderRadius: 999,
+              border: "1px solid rgba(239, 68, 68, 0.4)",
+              backgroundColor: "rgba(18, 20, 23, 0.82)",
+              backdropFilter: "blur(12px)",
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              fontSize: 32,
+              fontWeight: 700,
+              letterSpacing: "0.12em",
+              color: CORAL,
+              textShadow: TEXT_SHADOW,
+              opacity: taxLine * exit * exitOpacity,
+              translate: `0px ${interpolate(taxLine, [0, 1], [24, 0]) + exitTranslateY}px`,
+              scale: interpolate(taxLine, [0, 1], [0.96, 1]) * exitScale,
+              filter: `blur(${exitBlur}px)`,
+            }}
+          >
+            <X
+              size={36}
+              strokeWidth={3.5}
+              color={CORAL}
+              style={{ flexShrink: 0 }}
+            />
+            EXPENSIVE TAX DIFFERENCE
+          </div>
+        </div>
+
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 34,
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              gap: 20,
+              opacity: agendaOne,
+              translate: interpolate(agendaOne, [0, 1], ["0px 30px", "0px 0px"]),
+              scale: interpolate(agendaOne, [0, 1], [0.92, 1]),
+              filter: `blur(${interpolate(agendaOne, [0, 1], [8, 0])}px)`,
+              textShadow: TEXT_SHADOW,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 56,
+                fontWeight: 800,
+                color: COLD.emerald,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              1.
+            </span>
+            <span
+              style={{
+                fontSize: 56,
+                fontWeight: 800,
+                letterSpacing: "-0.02em",
+                color: COLD.primary,
+              }}
+            >
+              Optimise for Tax
+            </span>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              gap: 20,
+              opacity: agendaTwo,
+              translate: interpolate(agendaTwo, [0, 1], ["0px 30px", "0px 0px"]),
+              scale: interpolate(agendaTwo, [0, 1], [0.92, 1]),
+              filter: `blur(${interpolate(agendaTwo, [0, 1], [8, 0])}px)`,
+              textShadow: TEXT_SHADOW,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 56,
+                fontWeight: 800,
+                color: COLD.emerald,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              2.
+            </span>
+            <span
+              style={{
+                fontSize: 56,
+                fontWeight: 800,
+                letterSpacing: "-0.02em",
+                color: COLD.primary,
+              }}
+            >
+              The Hidden Traps
+            </span>
+          </div>
+        </div>
       </div>
     </AbsoluteFill>
   );
@@ -194,7 +310,16 @@ const SoundDesign: React.FC = () => {
       <Sequence from={237} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.26} />
       </Sequence>
-      <Sequence from={410} durationInFrames={45}>
+      <Sequence from={343} durationInFrames={40}>
+        <Audio src={staticFile("sfx/whoosh.wav")} volume={0.14} />
+      </Sequence>
+      <Sequence from={405} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
+      </Sequence>
+      <Sequence from={465} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
+      </Sequence>
+      <Sequence from={540} durationInFrames={45}>
         <Audio src={staticFile("sfx/whoosh.wav")} volume={0.2} />
       </Sequence>
     </>
@@ -203,7 +328,7 @@ const SoundDesign: React.FC = () => {
 
 export const ColdOpenIntro: React.FC = () => {
   const frame = useCurrentFrame();
-  const fadeToCanvas = interpolate(frame, [410, 425], [0, 1], {
+  const fadeToCanvas = interpolate(frame, [540, 555], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -218,7 +343,7 @@ export const ColdOpenIntro: React.FC = () => {
       <CanvasBackground />
       <AbsoluteFill
         style={{
-          scale: interpolate(frame, [0, 425], [1, 1.07], {
+          scale: interpolate(frame, [0, 555], [1, 1.07], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),

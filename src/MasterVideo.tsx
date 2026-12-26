@@ -1,7 +1,9 @@
+import { Audio } from "@remotion/media";
 import {
   AbsoluteFill,
   Sequence,
   interpolate,
+  staticFile,
   useCurrentFrame,
 } from "remotion";
 import { CanvasBackground } from "./components/primitives/CanvasBackground";
@@ -21,13 +23,18 @@ import {
   REWIND_DURATION_IN_FRAMES,
 } from "./components/hook/constants";
 
-const COLD_OPEN_DURATION = 425;
+const COLD_OPEN_DURATION = 555;
 const TAX_TRAP_DURATION =
   HOOK_COMPARISON_DURATION_IN_FRAMES + REWIND_DURATION_IN_FRAMES;
 const PREVIOUS_END =
   COLD_OPEN_DURATION + TAX_TRAP_DURATION + INVESTMENT_PROPERTY_DURATION;
 
-export const MASTER_VIDEO_DURATION = PREVIOUS_END + CLOSING_SCENE_DURATION;
+const VISUAL_DURATION = PREVIOUS_END + CLOSING_SCENE_DURATION;
+export const VOICEOVER_FRAMES = 11481;
+export const MASTER_VIDEO_DURATION = Math.max(
+  VISUAL_DURATION,
+  VOICEOVER_FRAMES,
+);
 
 const FadeOutToCanvas: React.FC<{
   durationInFrames: number;
@@ -83,6 +90,7 @@ export const MasterVideo: React.FC = () => {
       >
         <ClosingScene />
       </Sequence>
+      <Audio src={staticFile("voiceover/Offset vs Redraw.wav")} />
     </AbsoluteFill>
   );
 };
