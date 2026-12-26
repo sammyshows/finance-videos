@@ -10,7 +10,15 @@ import {
 import { CanvasBackground } from "./components/primitives/CanvasBackground";
 import { CameraRig } from "./components/hook/CameraRig";
 import { CarDrive } from "./components/hook/CarDrive";
-import { FONT_FAMILY, NEW_HOME, TIMING } from "./components/hook/constants";
+import {
+  DEFAULT_HOOK_TIMING,
+  FONT_FAMILY,
+  HOOK_TIMING,
+} from "./components/hook/constants";
+import {
+  HookTimingContext,
+  useHookTiming,
+} from "./components/hook/HookTimingContext";
 import { HandDrawnArrow } from "./components/hook/HandDrawnArrow";
 import { HomeIntro } from "./components/hook/HomeIntro";
 import { MoneyBagDrop } from "./components/hook/MoneyBagDrop";
@@ -21,135 +29,136 @@ import { TaxDeductibleInterest } from "./components/hook/TaxDeductibleInterest";
 import { TaxDeductionBonus } from "./components/hook/TaxDeductionBonus";
 
 const SoundDesign: React.FC = () => {
+  const timing = useHookTiming();
   return (
     <>
       <Sequence durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={30} durationInFrames={20}>
+      <Sequence from={timing.homeBadgeFrame} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} from={1} />
       </Sequence>
-      <Sequence from={70} durationInFrames={20}>
+      <Sequence from={timing.offsetBadgeFrame} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={100} durationInFrames={20}>
+      <Sequence from={timing.redrawBadgeFrame} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={150} durationInFrames={56}>
+      <Sequence from={timing.barsRiseFrame} durationInFrames={56}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={180} durationInFrames={40}>
+      <Sequence from={timing.loansFillFrame} durationInFrames={40}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
       </Sequence>
-      <Sequence from={252} durationInFrames={60}>
+      <Sequence from={timing.offsetAlignFrame} durationInFrames={60}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={320} durationInFrames={30}>
+      <Sequence from={timing.offsetDepositFrame} durationInFrames={30}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={494} durationInFrames={30}>
+      <Sequence from={timing.leftArrowFrame - 26} durationInFrames={30}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={730} durationInFrames={18}>
+      <Sequence from={timing.redrawDropFrame + 100} durationInFrames={18}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.18} />
       </Sequence>
-      <Sequence from={600} durationInFrames={20}>
+      <Sequence from={timing.leftInterestLabelFrame} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={850} durationInFrames={20}>
+      <Sequence from={timing.rightInterestLabelFrame} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={TIMING.regrowStart} durationInFrames={60}>
+      <Sequence from={timing.regrowStart} durationInFrames={60}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.18} />
       </Sequence>
-      <Sequence from={TIMING.bagLaunch} durationInFrames={30}>
+      <Sequence from={timing.bagLaunch} durationInFrames={30}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={TIMING.bagThud} durationInFrames={40}>
+      <Sequence from={timing.bagThud} durationInFrames={40}>
         <Audio src={staticFile("sfx/money-bag-drop.wav")} volume={0.32} />
       </Sequence>
-      <Sequence from={NEW_HOME.revealFrame} durationInFrames={30}>
+      <Sequence from={timing.revealFrame} durationInFrames={30}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={NEW_HOME.badgeFrame + 5} durationInFrames={20}>
+      <Sequence from={timing.badgeFrame + 5} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
       </Sequence>
-      <Sequence from={TIMING.mergeStart} durationInFrames={40}>
+      <Sequence from={timing.mergeStart} durationInFrames={40}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
       </Sequence>
-      <Sequence from={TIMING.mergeEnd} durationInFrames={30}>
+      <Sequence from={timing.mergeEnd} durationInFrames={30}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
       </Sequence>
-      <Sequence from={TIMING.carDriveStart} durationInFrames={TIMING.carDriveEnd - TIMING.carDriveStart}>
+      <Sequence from={timing.carDriveStart} durationInFrames={timing.carDriveEnd - timing.carDriveStart}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={TIMING.investmentBadge + 12} durationInFrames={30}>
+      <Sequence from={timing.investmentBadge + 12} durationInFrames={30}>
         <Audio src={staticFile("sfx/metal-impact.wav")} volume={0.3} />
       </Sequence>
-      <Sequence from={TIMING.amount600Start} durationInFrames={30}>
+      <Sequence from={timing.amount600Start} durationInFrames={30}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={TIMING.amount150Start} durationInFrames={30}>
+      <Sequence from={timing.amount150Start} durationInFrames={30}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={TIMING.amount450Start} durationInFrames={30}>
+      <Sequence from={timing.amount450Start} durationInFrames={30}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={TIMING.forLease} durationInFrames={20}>
+      <Sequence from={timing.forLease} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={TIMING.forLease + 6} durationInFrames={20}>
+      <Sequence from={timing.forLease + 6} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.2} from={1} />
       </Sequence>
-      <Sequence from={TIMING.focusStart} durationInFrames={80}>
+      <Sequence from={timing.focusStart} durationInFrames={80}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
       </Sequence>
-      <Sequence from={TIMING.taxWriteStart} durationInFrames={60}>
+      <Sequence from={timing.taxWriteStart} durationInFrames={60}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.22} />
       </Sequence>
-      <Sequence from={TIMING.taxUnderlineStart} durationInFrames={30}>
+      <Sequence from={timing.taxUnderlineStart} durationInFrames={30}>
         <Audio src={staticFile("sfx/marker-line.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={TIMING.taxPrincipalStart} durationInFrames={20}>
+      <Sequence from={timing.taxPrincipalStart} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.18} />
       </Sequence>
-      <Sequence from={TIMING.taxRateStart} durationInFrames={20}>
+      <Sequence from={timing.taxRateStart} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.18} />
       </Sequence>
-      <Sequence from={TIMING.taxResultStart} durationInFrames={20}>
+      <Sequence from={timing.taxResultStart} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
       </Sequence>
-      <Sequence from={TIMING.redrawFocusStart} durationInFrames={90}>
+      <Sequence from={timing.redrawFocusStart} durationInFrames={90}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
       </Sequence>
-      <Sequence from={TIMING.measureBracketStart} durationInFrames={30}>
+      <Sequence from={timing.measureBracketStart} durationInFrames={30}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.18} />
       </Sequence>
-      <Sequence from={TIMING.redrawTaxWriteStart} durationInFrames={60}>
+      <Sequence from={timing.redrawTaxWriteStart} durationInFrames={60}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.22} />
       </Sequence>
-      <Sequence from={TIMING.redrawTaxUnderlineStart} durationInFrames={30}>
+      <Sequence from={timing.redrawTaxUnderlineStart} durationInFrames={30}>
         <Audio src={staticFile("sfx/marker-line.wav")} volume={0.2} />
       </Sequence>
-      <Sequence from={TIMING.redrawTaxPrincipalStart} durationInFrames={20}>
+      <Sequence from={timing.redrawTaxPrincipalStart} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.18} />
       </Sequence>
-      <Sequence from={TIMING.redrawTaxRateStart} durationInFrames={20}>
+      <Sequence from={timing.redrawTaxRateStart} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.18} />
       </Sequence>
-      <Sequence from={TIMING.redrawTaxResultStart} durationInFrames={20}>
+      <Sequence from={timing.redrawTaxResultStart} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
       </Sequence>
-      <Sequence from={TIMING.bothZoomStart} durationInFrames={60}>
+      <Sequence from={timing.bothZoomStart} durationInFrames={60}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.22} />
       </Sequence>
-      <Sequence from={TIMING.circleLeftStart} durationInFrames={40}>
+      <Sequence from={timing.circleLeftStart} durationInFrames={40}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.18} />
       </Sequence>
-      <Sequence from={TIMING.circleRightStart} durationInFrames={40}>
+      <Sequence from={timing.circleRightStart} durationInFrames={40}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.18} />
       </Sequence>
-      <Sequence from={TIMING.bonusStart} durationInFrames={40}>
+      <Sequence from={timing.bonusStart} durationInFrames={40}>
         <Audio src={staticFile("sfx/ding.wav")} volume={0.28} />
       </Sequence>
     </>
@@ -202,21 +211,24 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
   const currentFrame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const frame = customFrame ?? currentFrame;
+  const timing =
+    customFrame === undefined ? HOOK_TIMING : DEFAULT_HOOK_TIMING;
 
   const dividerOpacity = interpolate(
     frame,
-    [TIMING.focusStart, TIMING.focusEnd],
+    [timing.focusStart, timing.focusEnd],
     [1, 0.12],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
 
   return (
-    <AbsoluteFill
-      style={{
-        fontFamily: FONT_FAMILY,
-        overflow: "hidden",
-      }}
-    >
+    <HookTimingContext.Provider value={timing}>
+      <AbsoluteFill
+        style={{
+          fontFamily: FONT_FAMILY,
+          overflow: "hidden",
+        }}
+      >
       <Sequence
         layout="none"
         freeze={customFrame}
@@ -241,8 +253,8 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
 
           <CarDrive
             frame={frame}
-            startFrame={TIMING.carDriveStart}
-            endFrame={TIMING.carDriveEnd}
+            startFrame={timing.carDriveStart}
+            endFrame={timing.carDriveEnd}
           />
           {reverseCar ? (
             <CarDrive
@@ -254,7 +266,7 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
           ) : null}
           <MoneyBagDrop attention={attention} />
           <HomeIntro
-            forLeaseFrame={TIMING.forLease}
+            forLeaseFrame={timing.forLease}
             exitFrameOverride={newHomeExitFrame}
             exitStartFrame={newHomeExitStart}
           />
@@ -281,44 +293,44 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
 
           <HandDrawnArrow
             side="left"
-            startFrame={520}
-            textFrame={600}
-            fadeOutFrame={arrowFadeFrame ?? TIMING.offsetCollapseStart}
+            startFrame={timing.leftArrowFrame}
+            textFrame={timing.leftInterestLabelFrame}
+            fadeOutFrame={arrowFadeFrame ?? timing.offsetCollapseStart}
             slideWithLoan
           />
           <HandDrawnArrow
             side="right"
-            startFrame={770}
-            textFrame={850}
-            fadeOutFrame={TIMING.textFadeOut}
+            startFrame={timing.rightArrowFrame}
+            textFrame={timing.rightInterestLabelFrame}
+            fadeOutFrame={timing.textFadeOut}
           />
 
           <TaxDeductibleInterest
             left={315}
             top={510}
-            circleStart={TIMING.circleLeftStart}
-            circleEnd={TIMING.circleLeftEnd}
+            circleStart={timing.circleLeftStart}
+            circleEnd={timing.circleLeftEnd}
           />
           <TaxDeductibleInterest
             principal={600000}
             left={1140}
             top={510}
             showCircle={false}
-            circleStart={TIMING.circleRightStart}
-            circleEnd={TIMING.circleRightEnd}
+            circleStart={timing.circleRightStart}
+            circleEnd={timing.circleRightEnd}
             timing={{
-              writeStart: TIMING.redrawTaxWriteStart,
-              writeEnd: TIMING.redrawTaxWriteEnd,
-              underlineStart: TIMING.redrawTaxUnderlineStart,
-              underlineEnd: TIMING.redrawTaxUnderlineEnd,
-              principalStart: TIMING.redrawTaxPrincipalStart,
-              principalEnd: TIMING.redrawTaxPrincipalEnd,
-              rateStart: TIMING.redrawTaxRateStart,
-              rateEnd: TIMING.redrawTaxRateEnd,
-              resultStart: TIMING.redrawTaxResultStart,
-              resultEnd: TIMING.redrawTaxResultEnd,
-              circleStart: TIMING.redrawTaxCircleStart,
-              circleEnd: TIMING.redrawTaxCircleEnd,
+              writeStart: timing.redrawTaxWriteStart,
+              writeEnd: timing.redrawTaxWriteEnd,
+              underlineStart: timing.redrawTaxUnderlineStart,
+              underlineEnd: timing.redrawTaxUnderlineEnd,
+              principalStart: timing.redrawTaxPrincipalStart,
+              principalEnd: timing.redrawTaxPrincipalEnd,
+              rateStart: timing.redrawTaxRateStart,
+              rateEnd: timing.redrawTaxRateEnd,
+              resultStart: timing.redrawTaxResultStart,
+              resultEnd: timing.redrawTaxResultEnd,
+              circleStart: timing.redrawTaxCircleStart,
+              circleEnd: timing.redrawTaxCircleEnd,
             }}
           />
           <TaxDeductionBonus />
@@ -326,6 +338,7 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
       </Sequence>
 
       {customFrame === undefined ? <SoundDesign /> : null}
-    </AbsoluteFill>
+      </AbsoluteFill>
+    </HookTimingContext.Provider>
   );
 };

@@ -4,7 +4,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { COLORS, FONT_FAMILY, LAYOUT, NEW_HOME, TIMING } from "./constants";
+import { COLORS, FONT_FAMILY, LAYOUT, NEW_HOME } from "./constants";
+import { useHookTiming } from "./HookTimingContext";
 import { ForLeaseSign } from "./ForLeaseSign";
 import { HouseGraphic } from "./HouseHeader";
 
@@ -12,10 +13,6 @@ const HOUSE_SIZE = NEW_HOME.houseSize;
 const HOUSE_HEIGHT = (HOUSE_SIZE * 104) / 120;
 const CENTER_X = LAYOUT.dividerX;
 const CENTER_Y = 210;
-
-const HOME_BADGE_FRAME = 30;
-const OFFSET_BADGE_FRAME = 70;
-const REDRAW_BADGE_FRAME = 100;
 
 type DropBadgeProps = {
   readonly centerX: number;
@@ -106,13 +103,15 @@ type Props = {
 export const HomeIntro: React.FC<Props> = ({
   forLeaseFrame,
   exitFrameOverride,
-  exitStartFrame = TIMING.newHomeExitStart,
+  exitStartFrame,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const timing = useHookTiming();
+  const exitStart = exitStartFrame ?? timing.newHomeExitStart;
 
   const reveal = spring({
-    frame,
+    frame: frame - timing.homeRevealFrame,
     fps,
     config: { damping: 13, stiffness: 120, mass: 0.9 },
   });
@@ -120,7 +119,7 @@ export const HomeIntro: React.FC<Props> = ({
   const exitFrame = exitFrameOverride ?? frame;
 
   const exitShrink = spring({
-    frame: exitFrame - exitStartFrame,
+    frame: exitFrame - exitStart,
     fps,
     config: { damping: 16, stiffness: 120, mass: 0.9 },
   });
@@ -185,7 +184,7 @@ export const HomeIntro: React.FC<Props> = ({
         <DropBadge
           centerX={CENTER_X}
           centerY={homeBadgeY}
-          startFrame={HOME_BADGE_FRAME}
+          startFrame={timing.homeBadgeFrame}
           label="HOME"
           background={COLORS.amber}
           color="#3B2205"
@@ -196,7 +195,7 @@ export const HomeIntro: React.FC<Props> = ({
         <DropBadge
           centerX={CENTER_X}
           centerY={homeBadgeY}
-          startFrame={TIMING.investmentBadge}
+          startFrame={timing.investmentBadge}
           label="INVESTMENT"
           background={COLORS.emerald}
           color="#FFFFFF"
@@ -209,7 +208,7 @@ export const HomeIntro: React.FC<Props> = ({
       <DropBadge
         centerX={LAYOUT.leftHomeX}
         centerY={offsetBadgeY}
-        startFrame={OFFSET_BADGE_FRAME}
+        startFrame={timing.offsetBadgeFrame}
         label="OFFSET"
         background={COLORS.emerald}
         color="#FFFFFF"
@@ -220,7 +219,7 @@ export const HomeIntro: React.FC<Props> = ({
       <DropBadge
         centerX={LAYOUT.rightLoanX}
         centerY={redrawBadgeY}
-        startFrame={REDRAW_BADGE_FRAME}
+        startFrame={timing.redrawBadgeFrame}
         label="REDRAW"
         background={COLORS.blue}
         color="#FFFFFF"

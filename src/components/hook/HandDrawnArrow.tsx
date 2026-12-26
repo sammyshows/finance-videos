@@ -5,7 +5,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { COLORS, FONT_FAMILY, LAYOUT, TIMING } from "./constants";
+import { COLORS, FONT_FAMILY, LAYOUT } from "./constants";
+import { useHookTiming } from "./HookTimingContext";
 
 type Props = {
   readonly side: "left" | "right";
@@ -39,11 +40,12 @@ export const HandDrawnArrow: React.FC<Props> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const timing = useHookTiming();
 
   const loanShiftX = slideWithLoan
     ? interpolate(
         frame,
-        [TIMING.zoomBackStart, TIMING.zoomBackEnd],
+        [timing.zoomBackStart, timing.zoomBackEnd],
         [0, LAYOUT.leftHomeX - LAYOUT.leftLoanX],
         {
           extrapolateLeft: "clamp",

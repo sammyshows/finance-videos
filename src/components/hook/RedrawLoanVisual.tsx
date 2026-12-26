@@ -7,7 +7,8 @@ import {
 } from "remotion";
 import { CashFlowParticles } from "./CashFlowParticles";
 import { DoodleAmount } from "./DoodleAmount";
-import { COLORS, FONT_FAMILY, LAYOUT, TIMING, formatUSD } from "./constants";
+import { COLORS, FONT_FAMILY, LAYOUT, formatUSD } from "./constants";
+import { useHookTiming } from "./HookTimingContext";
 
 const LOAN_LEFT = LAYOUT.rightLoanX - LAYOUT.barWidth / 2;
 const LOAN_TOP = LAYOUT.baselineY - LAYOUT.barMaxHeight;
@@ -32,35 +33,56 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const timing = useHookTiming();
 
-  const containerIn = interpolate(frame, [150, 165], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  const containerIn = interpolate(
+    frame,
+    [timing.barsRiseFrame, timing.barsRiseFrame + 15],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
 
-  const containerScale = interpolate(frame, [150, 170], [0.68, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  const containerScale = interpolate(
+    frame,
+    [timing.barsRiseFrame, timing.barsRiseFrame + 20],
+    [0.68, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
 
-  const loanProgress = interpolate(frame, [180, 235], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.bezier(0.4, 0, 0.2, 1),
-  });
-
-  const redrawProgressAt = (atFrame: number) =>
-    interpolate(atFrame, [630, 700], [0, 1], {
+  const loanProgress = interpolate(
+    frame,
+    [timing.loansFillFrame, timing.loansFillFrame + 55],
+    [0, 1],
+    {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
       easing: Easing.bezier(0.4, 0, 0.2, 1),
-    });
+    },
+  );
+
+  const redrawProgressAt = (atFrame: number) =>
+    interpolate(
+      atFrame,
+      [timing.redrawDropFrame, timing.redrawDropFrame + 70],
+      [0, 1],
+      {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.bezier(0.4, 0, 0.2, 1),
+      },
+    );
 
   const regrow = interpolate(
     frame,
-    [TIMING.regrowStart, TIMING.regrowEnd],
+    [timing.regrowStart, timing.regrowEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -104,7 +126,7 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
     extrapolateRight: "clamp",
   });
 
-  const pulseStart = 730;
+  const pulseStart = timing.redrawDropFrame + 100;
 
   const pulseUp = spring({
     frame: frame - pulseStart,
@@ -122,7 +144,7 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
 
   const slideProgress = interpolate(
     frame,
-    [TIMING.taxSlideStart, TIMING.taxSlideEnd],
+    [timing.taxSlideStart, timing.taxSlideEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -131,11 +153,11 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
     },
   );
 
-  const slideX = TIMING.taxSlideDistance * slideProgress;
+  const slideX = timing.taxSlideDistance * slideProgress;
 
   const bracketDraw = interpolate(
     frame,
-    [TIMING.measureBracketStart, TIMING.measureBracketStart + TIMING.measureBracketDraw],
+    [timing.measureBracketStart, timing.measureBracketStart + timing.measureBracketDraw],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -146,7 +168,7 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
 
   const bracketOpacity = interpolate(
     frame,
-    [TIMING.measureBracketStart, TIMING.measureBracketStart + 4],
+    [timing.measureBracketStart, timing.measureBracketStart + 4],
     [0, 1],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
@@ -323,9 +345,9 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
       >
         <DoodleAmount
           text="200k"
-          startFrame={TIMING.amount150Start}
+          startFrame={timing.amount150Start}
           color="#FFFFFF"
-          drawFrames={TIMING.amountDrawFrames}
+          drawFrames={timing.amountDrawFrames}
           fontSize={38}
           rotate={-5}
         />
@@ -343,16 +365,16 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
       >
         <DoodleAmount
           text="600k"
-          startFrame={TIMING.amount450Start}
+          startFrame={timing.amount450Start}
           color="#FFFFFF"
-          drawFrames={TIMING.amountDrawFrames}
+          drawFrames={timing.amountDrawFrames}
           fontSize={38}
         />
       </div>
 
       <CashFlowParticles
-        startFrame={630}
-        endFrame={700}
+        startFrame={timing.redrawDropFrame}
+        endFrame={timing.redrawDropFrame + 70}
         centerX={LAYOUT.rightLoanX}
         startY={LOAN_TOP - 120}
         spreadX={150}
@@ -401,7 +423,7 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
       >
         <DoodleAmount
           text={"private use\n(not deductible)"}
-          startFrame={TIMING.measureNoteStart}
+          startFrame={timing.measureNoteStart}
           color={COLORS.primary}
           drawFrames={18}
           fontSize={20}

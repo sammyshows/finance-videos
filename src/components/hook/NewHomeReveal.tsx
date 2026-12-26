@@ -5,7 +5,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { COLORS, FONT_FAMILY, NEW_HOME, TIMING } from "./constants";
+import { COLORS, FONT_FAMILY, NEW_HOME } from "./constants";
+import { useHookTiming } from "./HookTimingContext";
 import { HouseGraphic } from "./HouseHeader";
 
 const HOUSE_HEIGHT = (NEW_HOME.houseSize * 104) / 120;
@@ -18,35 +19,37 @@ type Props = {
 
 export const NewHomeReveal: React.FC<Props> = ({
   exitFrameOverride,
-  exitStartFrame = TIMING.newHomeExitStart,
+  exitStartFrame,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const timing = useHookTiming();
+  const exitStart = exitStartFrame ?? timing.newHomeExitStart;
 
   const exitFrame = exitFrameOverride ?? frame;
 
   const reveal = spring({
-    frame: frame - NEW_HOME.revealFrame,
+    frame: frame - timing.revealFrame,
     fps,
     config: { damping: 13, stiffness: 120, mass: 0.9 },
   });
 
   const badgeIn = spring({
-    frame: frame - NEW_HOME.badgeFrame,
+    frame: frame - timing.badgeFrame,
     fps,
     config: { damping: 9, stiffness: 210, mass: 0.6 },
   });
 
   const badgeOpacity = interpolate(
     frame,
-    [NEW_HOME.badgeFrame, NEW_HOME.badgeFrame + 4],
+    [timing.badgeFrame, timing.badgeFrame + 4],
     [0, 1],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
 
   const impact = interpolate(
     frame,
-    [NEW_HOME.badgeFrame + 5, NEW_HOME.badgeFrame + 9, NEW_HOME.badgeFrame + 22],
+    [timing.badgeFrame + 5, timing.badgeFrame + 9, timing.badgeFrame + 22],
     [0, 1, 0],
     {
       extrapolateLeft: "clamp",
@@ -58,7 +61,7 @@ export const NewHomeReveal: React.FC<Props> = ({
   const houseScale = reveal * (1 + 0.06 * impact);
 
   const shrink = spring({
-    frame: exitFrame - exitStartFrame,
+    frame: exitFrame - exitStart,
     fps,
     config: { damping: 16, stiffness: 120, mass: 0.9 },
   });

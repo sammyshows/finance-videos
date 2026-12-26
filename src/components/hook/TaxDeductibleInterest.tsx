@@ -5,7 +5,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { COLORS, TIMING, formatUSD } from "./constants";
+import { COLORS, formatUSD } from "./constants";
+import { useHookTiming } from "./HookTimingContext";
 
 const HAND_FONT =
   "'Bradley Hand', 'Segoe Print', 'Noteworthy', 'Comic Sans MS', cursive";
@@ -29,20 +30,8 @@ export type TaxMathTiming = {
   readonly circleEnd: number;
 };
 
-const DEFAULT_TIMING: TaxMathTiming = {
-  writeStart: TIMING.taxWriteStart,
-  writeEnd: TIMING.taxWriteEnd,
-  underlineStart: TIMING.taxUnderlineStart,
-  underlineEnd: TIMING.taxUnderlineEnd,
-  principalStart: TIMING.taxPrincipalStart,
-  principalEnd: TIMING.taxPrincipalEnd,
-  rateStart: TIMING.taxRateStart,
-  rateEnd: TIMING.taxRateEnd,
-  resultStart: TIMING.taxResultStart,
-  resultEnd: TIMING.taxResultEnd,
-  circleStart: TIMING.taxCircleStart,
-  circleEnd: TIMING.taxCircleEnd,
-};
+const revealClip = (progress: number) =>
+  `inset(-40% ${(1 - progress) * 100}% -40% 0%)`;
 
 type Props = {
   readonly principal?: number;
@@ -60,14 +49,11 @@ type Props = {
   readonly fadeOutDuration?: number;
 };
 
-const revealClip = (progress: number) =>
-  `inset(-40% ${(1 - progress) * 100}% -40% 0%)`;
-
 export const TaxDeductibleInterest: React.FC<Props> = ({
   principal = LOAN_PRINCIPAL,
   left = 320,
   top = 400,
-  timing = DEFAULT_TIMING,
+  timing,
   title = TITLE,
   circleStart,
   circleEnd,
@@ -80,12 +66,28 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const hookTiming = useHookTiming();
+  const t: TaxMathTiming =
+    timing ?? {
+      writeStart: hookTiming.taxWriteStart,
+      writeEnd: hookTiming.taxWriteEnd,
+      underlineStart: hookTiming.taxUnderlineStart,
+      underlineEnd: hookTiming.taxUnderlineEnd,
+      principalStart: hookTiming.taxPrincipalStart,
+      principalEnd: hookTiming.taxPrincipalEnd,
+      rateStart: hookTiming.taxRateStart,
+      rateEnd: hookTiming.taxRateEnd,
+      resultStart: hookTiming.taxResultStart,
+      resultEnd: hookTiming.taxResultEnd,
+      circleStart: hookTiming.taxCircleStart,
+      circleEnd: hookTiming.taxCircleEnd,
+    };
   const annualInterest = principal * ANNUAL_RATE;
   const total = resultValue ?? annualInterest;
 
   const writeProgress = interpolate(
     frame,
-    [timing.writeStart, timing.writeEnd],
+    [t.writeStart, t.writeEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -96,7 +98,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
 
   const writeOpacity = interpolate(
     frame,
-    [timing.writeStart - 2, timing.writeStart + 3],
+    [t.writeStart - 2, t.writeStart + 3],
     [0, 1],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
@@ -104,10 +106,10 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
   const penOpacity = interpolate(
     frame,
     [
-      timing.writeStart,
-      timing.writeStart + 6,
-      timing.writeEnd - 4,
-      timing.writeEnd + 4,
+      t.writeStart,
+      t.writeStart + 6,
+      t.writeEnd - 4,
+      t.writeEnd + 4,
     ],
     [0, 1, 1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
@@ -115,7 +117,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
 
   const underlineProgress = interpolate(
     frame,
-    [timing.underlineStart, timing.underlineEnd],
+    [t.underlineStart, t.underlineEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -126,7 +128,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
 
   const principalIn = interpolate(
     frame,
-    [timing.principalStart, timing.principalEnd],
+    [t.principalStart, t.principalEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -137,7 +139,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
 
   const rateIn = interpolate(
     frame,
-    [timing.rateStart, timing.rateEnd],
+    [t.rateStart, t.rateEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -148,7 +150,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
 
   const resultIn = interpolate(
     frame,
-    [timing.resultStart, timing.resultEnd],
+    [t.resultStart, t.resultEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -159,7 +161,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
 
   const circleProgress = interpolate(
     frame,
-    [circleStart ?? timing.circleStart, circleEnd ?? timing.circleEnd],
+    [circleStart ?? t.circleStart, circleEnd ?? t.circleEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -169,7 +171,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
   );
 
   const resultPop = spring({
-    frame: frame - timing.resultStart,
+    frame: frame - t.resultStart,
     fps,
     config: { damping: 11, stiffness: 170, mass: 0.7 },
   });

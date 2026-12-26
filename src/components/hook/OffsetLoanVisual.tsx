@@ -11,10 +11,10 @@ import {
   COLORS,
   FONT_FAMILY,
   LAYOUT,
-  TIMING,
   attentionRamp,
   formatUSD,
 } from "./constants";
+import { useHookTiming } from "./HookTimingContext";
 
 const LOAN_LEFT = LAYOUT.leftLoanX - LAYOUT.barWidth / 2;
 const OFFSET_LEFT = LAYOUT.leftOffsetX - LAYOUT.barWidth / 2;
@@ -27,31 +27,7 @@ const OFFSET_GROUP_HEIGHT = OFFSET_TOP + LAYOUT.offsetHeight - OFFSET_GROUP_TOP;
 
 const OFFSET_TRAVEL = 25;
 
-const OFFSET_ALIGN_START = 252;
-const OFFSET_ALIGN_END = 312;
-
-const DEPOSIT_SEGMENTS = [
-  { from: 330, to: 360, start: 0, end: 0.5 },
-  { from: 402, to: 434, start: 0.5, end: 1 },
-] as const;
-
 const DEPOSIT_EASE = Easing.bezier(0.85, 0, 0.15, 1);
-
-const depositProgressAt = (atFrame: number) => {
-  let value = 0;
-  for (const seg of DEPOSIT_SEGMENTS) {
-    if (atFrame < seg.from) return value;
-    if (atFrame <= seg.to) {
-      const t = DEPOSIT_EASE((atFrame - seg.from) / (seg.to - seg.from));
-      return seg.start + (seg.end - seg.start) * t;
-    }
-    value = seg.end;
-  }
-  return value;
-};
-
-const barProgressAt = (atFrame: number) =>
-  depositProgressAt(atFrame - OFFSET_TRAVEL);
 
 type OffsetLoanVisualProps = {
   readonly attention?: boolean;
@@ -64,30 +40,82 @@ type OffsetLoanVisualProps = {
 
 export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
   attention: attentionEnabled = true,
-  arrowFadeFrame = TIMING.offsetCollapseStart,
-  collapseStart = TIMING.offsetCollapseStart,
-  collapseEnd = TIMING.offsetCollapseEnd,
-  fadeStart = TIMING.zoomBackStart,
+  arrowFadeFrame,
+  collapseStart,
+  collapseEnd,
+  fadeStart,
   extraLoanSlideX = 0,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const timing = useHookTiming();
+  const collapseFrom = collapseStart ?? timing.offsetCollapseStart;
+  const collapseTo = collapseEnd ?? timing.offsetCollapseEnd;
+  const arrowFadeAt = arrowFadeFrame ?? timing.offsetCollapseStart;
+  const fadeFrom = fadeStart ?? timing.zoomBackStart;
 
-  const containerIn = interpolate(frame, [150, 165], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  const depositBase = timing.offsetDepositFrame;
+  const depositSegments = [
+    { from: depositBase, to: depositBase + 30, start: 0, end: 0.5 },
+    { from: depositBase + 54, to: depositBase + 86, start: 0.5, end: 1 },
+  ];
+  const depositProgressAt = (atFrame: number) => {
+    let value = 0;
+    for (const seg of depositSegments) {
+      if (atFrame < seg.from) return value;
+      if (atFrame <= seg.to) {
+        const t = DEPOSIT_EASE((atFrame - seg.from) / (seg.to - seg.from));
+        return seg.start + (seg.end - seg.start) * t;
+      }
+      value = seg.end;
+    }
+    return value;
+  };
+  const barProgressAt = (atFrame: number) =>
+    depositProgressAt(atFrame - OFFSET_TRAVEL);
 
-  const containerScale = interpolate(frame, [150, 170], [0.68, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  const containerIn = interpolate(
+    frame,
+    [timing.barsRiseFrame, timing.barsRiseFrame + 15],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
+
+  const containerScale = interpolate(
+    frame,
+    [timing.barsRiseFrame, timing.barsRiseFrame + 20],
+    [0.68, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
+
+  const PULSE_HOLD = 22;
+  const pulseScale = (start: number) => {
+    const up = spring({
+      frame: frame - start,
+      fps,
+      config: { damping: 7, stiffness: 220, mass: 0.6 },
+    });
+    const down = spring({
+      frame: frame - (start + PULSE_HOLD),
+      fps,
+      config: { damping: 12, stiffness: 180, mass: 0.7 },
+    });
+    return 1 + 0.3 * up * (1 - down);
+  };
+  const amount200Scale = pulseScale(timing.amount200PulseFrame);
+  const amount800Scale = pulseScale(timing.amount800PulseFrame);
 
   const loanSlideP = interpolate(
     frame,
-    [TIMING.zoomBackStart, TIMING.zoomBackEnd],
+    [timing.zoomBackStart, timing.zoomBackEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -100,7 +128,7 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
 
   const alignShiftX = interpolate(
     frame,
-    [OFFSET_ALIGN_START, OFFSET_ALIGN_END],
+    [timing.offsetAlignFrame, timing.offsetAlignFrame + 60],
     [LAYOUT.leftHomeX - LAYOUT.leftLoanX, 0],
     {
       extrapolateLeft: "clamp",
@@ -109,33 +137,48 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
     },
   );
 
-  const loanProgress = interpolate(frame, [180, 235], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.bezier(0.4, 0, 0.2, 1),
-  });
+  const loanProgress = interpolate(
+    frame,
+    [timing.loansFillFrame, timing.loansFillFrame + 55],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.bezier(0.4, 0, 0.2, 1),
+    },
+  );
 
-  const offsetIn = interpolate(frame, [320, 340], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  const offsetIn = interpolate(
+    frame,
+    [timing.offsetAppearsFrame, timing.offsetAppearsFrame + 20],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
 
   const offsetProgress = barProgressAt(frame);
 
-  const offsetEntranceScale = interpolate(frame, [320, 342], [0.88, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  const offsetEntranceScale = interpolate(
+    frame,
+    [timing.offsetAppearsFrame, timing.offsetAppearsFrame + 22],
+    [0.88, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
 
   const attention = attentionEnabled
-    ? attentionRamp(frame, TIMING.offsetAttention)
+    ? attentionRamp(frame, timing.offsetAttention)
     : 0;
 
   const drainP = interpolate(
     frame,
-    [collapseStart, collapseEnd],
+    [collapseFrom, collapseTo],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -146,7 +189,7 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
 
   const groupFade = interpolate(
     frame,
-    [fadeStart, fadeStart + 12],
+    [fadeFrom, fadeFrom + 12],
     [1, 0],
     {
       extrapolateLeft: "clamp",
@@ -159,7 +202,7 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
 
   const yourMoneyFade = interpolate(
     frame,
-    [collapseStart, collapseStart + 18],
+    [collapseFrom, collapseFrom + 18],
     [1, 0],
     {
       extrapolateLeft: "clamp",
@@ -168,15 +211,20 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
     },
   );
 
-  const boundaryIn = interpolate(frame, [510, 522], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  const boundaryIn = interpolate(
+    frame,
+    [timing.leftArrowFrame - 10, timing.leftArrowFrame + 2],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
 
   const boundaryOut = interpolate(
     frame,
-    [arrowFadeFrame, arrowFadeFrame + 18],
+    [arrowFadeAt, arrowFadeAt + 18],
     [1, 0],
     {
       extrapolateLeft: "clamp",
@@ -187,7 +235,7 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
 
   const taxSlideProgress = interpolate(
     frame,
-    [TIMING.taxSlideStart, TIMING.taxSlideEnd],
+    [timing.taxSlideStart, timing.taxSlideEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -196,9 +244,9 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
     },
   );
 
-  const taxSlideX = -TIMING.taxSlideDistance * taxSlideProgress;
+  const taxSlideX = -timing.taxSlideDistance * taxSlideProgress;
 
-  const doodleStart = 494;
+  const doodleStart = timing.leftArrowFrame - 26;
 
   const doodleIn = interpolate(frame, [doodleStart, doodleStart + 8], [0, 1], {
     extrapolateLeft: "clamp",
@@ -279,6 +327,8 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
             letterSpacing: -0.5,
             color: COLORS.primary,
             fontVariantNumeric: "tabular-nums",
+            scale: amount800Scale,
+            transformOrigin: "left center",
           }}
         >
           {formatUSD(loanValue)}
@@ -369,9 +419,9 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
       >
         <DoodleAmount
           text="800k"
-          startFrame={TIMING.amount600Start}
+          startFrame={timing.amount600Start}
           color="#FFFFFF"
-          drawFrames={TIMING.amountDrawFrames}
+          drawFrames={timing.amountDrawFrames}
           fontSize={38}
         />
       </div>
@@ -422,6 +472,8 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
               letterSpacing: -0.4,
               color: COLORS.primary,
               fontVariantNumeric: "tabular-nums",
+              scale: amount200Scale,
+              transformOrigin: "left center",
             }}
           >
             {formatUSD(offsetValue)}
@@ -531,8 +583,8 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
       />
 
       <CashFlowParticles
-        startFrame={335}
-        endFrame={370}
+        startFrame={depositBase + 5}
+        endFrame={depositBase + 40}
         centerX={LAYOUT.leftOffsetX}
         startY={LAYOUT.baselineY - 300}
         spreadX={120}
@@ -545,8 +597,8 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
       />
 
       <CashFlowParticles
-        startFrame={408}
-        endFrame={448}
+        startFrame={depositBase + 60}
+        endFrame={depositBase + 100}
         centerX={LAYOUT.leftOffsetX}
         startY={LAYOUT.baselineY - 300}
         spreadX={120}

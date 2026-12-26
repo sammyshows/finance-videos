@@ -1,3 +1,5 @@
+import { BEATS } from "../../timings";
+
 export const FONT_FAMILY =
   'Inter, "Inter var", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
@@ -129,6 +131,209 @@ export const END_OF_HOOK_COMPARISON_FRAME =
   HOOK_COMPARISON_DURATION_IN_FRAMES - 1;
 export const REWIND_DURATION_IN_FRAMES = 90;
 export const REWIND_FADE_OUT_START = REWIND_DURATION_IN_FRAMES - 15;
+
+// ── Hook timing decoupling ──────────────────────────────────────────────
+// DEFAULT_HOOK_TIMING is the original timing, used by Scene 4 + Rewind (do not
+// edit). HOOK_TIMING is a separate, independent copy used by the standalone Hook
+// Comparison so it can be re-timed to the voiceover without affecting Scene 4.
+// Early "anchor" fields in HOOK_TIMING are derived from BEATS (falling back to the
+// legacy local frame when a beat is still s(0)).
+const HOOK_START = BEATS.hookStart;
+const hookLocal = (beat: number, fallback: number) =>
+  beat > 0 ? beat - HOOK_START : fallback;
+const depositLocal = hookLocal(BEATS.hookOffsetDeposit, 330);
+
+export const DEFAULT_HOOK_TIMING = {
+  ...TIMING,
+  revealFrame: NEW_HOME.revealFrame,
+  badgeFrame: NEW_HOME.badgeFrame,
+  homeRevealFrame: 0,
+  homeBadgeFrame: 30,
+  offsetBadgeFrame: 70,
+  redrawBadgeFrame: 100,
+  barsRiseFrame: 150,
+  loansFillFrame: 180,
+  offsetAlignFrame: 252,
+  offsetAppearsFrame: 320,
+  offsetDepositFrame: 330,
+  amount200PulseFrame: 475,
+  amount800PulseFrame: 520,
+  leftArrowFrame: 520,
+  leftInterestLabelFrame: 600,
+  rightArrowFrame: 770,
+  rightInterestLabelFrame: 850,
+  redrawDropFrame: 630,
+};
+
+export const HOOK_TIMING = {
+  ...TIMING,
+  revealFrame: hookLocal(BEATS.hookNewHomeReveal, NEW_HOME.revealFrame),
+  badgeFrame: hookLocal(BEATS.hookNewHomeBadge, NEW_HOME.badgeFrame),
+  homeRevealFrame: hookLocal(BEATS.hookHomeReveal, 0),
+  homeBadgeFrame: hookLocal(BEATS.hookHomeBadge, 30),
+  offsetBadgeFrame: hookLocal(BEATS.hookOffsetBadge, 70),
+  redrawBadgeFrame: hookLocal(BEATS.hookRedrawBadge, 100),
+  barsRiseFrame: hookLocal(BEATS.hookBarsRise, 150),
+  loansFillFrame: hookLocal(BEATS.hookLoansFill, 180),
+  offsetAlignFrame: hookLocal(BEATS.hookOffsetAligns, 252),
+  offsetAppearsFrame:
+    BEATS.hookOffsetAppears > 0
+      ? BEATS.hookOffsetAppears - HOOK_START
+      : hookLocal(BEATS.hookOffsetAligns, 252) + 30,
+  offsetDepositFrame: depositLocal,
+  amount200PulseFrame:
+    BEATS.hookAmount200Pulse > 0
+      ? BEATS.hookAmount200Pulse - HOOK_START
+      : depositLocal + 145,
+  amount800PulseFrame:
+    BEATS.hookAmount800Pulse > 0
+      ? BEATS.hookAmount800Pulse - HOOK_START
+      : depositLocal + 190,
+  leftArrowFrame: hookLocal(BEATS.hookLeftArrow, 520),
+  leftInterestLabelFrame: hookLocal(BEATS.hookLeftInterestLabel, 600),
+  rightArrowFrame: hookLocal(BEATS.hookRightArrow, 770),
+  rightInterestLabelFrame: hookLocal(BEATS.hookRightInterestLabel, 850),
+  redrawDropFrame: hookLocal(BEATS.hookRedrawDrops, 630),
+
+  // Remaining hook beats, wired so the "+20 frames" zero rule parks them after
+  // the last provided beat instead of firing at their legacy frames.
+  regrowStart: hookLocal(BEATS.hookRedrawRegrows, TIMING.regrowStart),
+  regrowEnd:
+    hookLocal(BEATS.hookRedrawRegrows, TIMING.regrowStart) +
+    (TIMING.regrowEnd - TIMING.regrowStart),
+  bagLaunch: hookLocal(BEATS.hookMoneyBagLaunch, TIMING.bagLaunch),
+  bagThud: hookLocal(BEATS.hookMoneyBagLand, TIMING.bagThud),
+  mergeStart: hookLocal(BEATS.hookMergeToHome, TIMING.mergeStart),
+  mergeEnd:
+    hookLocal(BEATS.hookMergeToHome, TIMING.mergeStart) +
+    (TIMING.mergeEnd - TIMING.mergeStart),
+  offsetCollapseStart: hookLocal(
+    BEATS.hookOffsetCollapse,
+    TIMING.offsetCollapseStart,
+  ),
+  offsetCollapseEnd:
+    hookLocal(BEATS.hookOffsetCollapse, TIMING.offsetCollapseStart) +
+    (TIMING.offsetCollapseEnd - TIMING.offsetCollapseStart),
+  textFadeOut: hookLocal(BEATS.hookOffsetCollapse, TIMING.textFadeOut),
+  zoomBackStart: hookLocal(BEATS.hookBarSlide, TIMING.zoomBackStart),
+  zoomBackEnd:
+    hookLocal(BEATS.hookBarSlide, TIMING.zoomBackStart) +
+    (TIMING.zoomBackEnd - TIMING.zoomBackStart),
+  carDriveStart: hookLocal(BEATS.hookCarDrive, TIMING.carDriveStart),
+  carDriveEnd:
+    hookLocal(BEATS.hookCarDrive, TIMING.carDriveStart) +
+    (TIMING.carDriveEnd - TIMING.carDriveStart),
+  newHomeExitStart: hookLocal(BEATS.hookHouseExit, TIMING.newHomeExitStart),
+  offsetAttention: depositLocal + 40,
+  bagAttention: hookLocal(BEATS.hookMoneyBagLand, TIMING.bagThud) + 140,
+  investmentBadge: hookLocal(BEATS.hookInvestmentBadge, TIMING.investmentBadge),
+  forLease: hookLocal(BEATS.hookForLease, TIMING.forLease),
+  propertyTextIn: hookLocal(BEATS.hookPropertyTitle, TIMING.propertyTextIn),
+  propertyTextOut: hookLocal(BEATS.hookPropertyTitleOut, TIMING.propertyTextOut),
+  amount600Start: hookLocal(BEATS.hookAmount600, TIMING.amount600Start),
+  amount150Start: hookLocal(BEATS.hookAmount150, TIMING.amount150Start),
+  amount450Start: hookLocal(BEATS.hookAmount450, TIMING.amount450Start),
+  focusStart: hookLocal(BEATS.hookZoomLeft, TIMING.focusStart),
+  focusEnd:
+    hookLocal(BEATS.hookZoomLeft, TIMING.focusStart) +
+    (TIMING.focusEnd - TIMING.focusStart),
+  taxSlideStart: hookLocal(BEATS.hookZoomLeft, TIMING.focusStart),
+  taxSlideEnd:
+    hookLocal(BEATS.hookZoomLeft, TIMING.focusStart) +
+    (TIMING.taxSlideEnd - TIMING.taxSlideStart),
+  taxWriteStart: hookLocal(BEATS.hookTaxWrite, TIMING.taxWriteStart),
+  taxWriteEnd:
+    hookLocal(BEATS.hookTaxWrite, TIMING.taxWriteStart) +
+    (TIMING.taxWriteEnd - TIMING.taxWriteStart),
+  taxUnderlineStart: hookLocal(BEATS.hookTaxUnderline, TIMING.taxUnderlineStart),
+  taxUnderlineEnd:
+    hookLocal(BEATS.hookTaxUnderline, TIMING.taxUnderlineStart) +
+    (TIMING.taxUnderlineEnd - TIMING.taxUnderlineStart),
+  taxPrincipalStart: hookLocal(BEATS.hookTaxPrincipal, TIMING.taxPrincipalStart),
+  taxPrincipalEnd:
+    hookLocal(BEATS.hookTaxPrincipal, TIMING.taxPrincipalStart) +
+    (TIMING.taxPrincipalEnd - TIMING.taxPrincipalStart),
+  taxRateStart: hookLocal(BEATS.hookTaxRate, TIMING.taxRateStart),
+  taxRateEnd:
+    hookLocal(BEATS.hookTaxRate, TIMING.taxRateStart) +
+    (TIMING.taxRateEnd - TIMING.taxRateStart),
+  taxResultStart: hookLocal(BEATS.hookTaxResult, TIMING.taxResultStart),
+  taxResultEnd:
+    hookLocal(BEATS.hookTaxResult, TIMING.taxResultStart) +
+    (TIMING.taxResultEnd - TIMING.taxResultStart),
+  taxCircleStart: hookLocal(BEATS.hookTaxCircle, TIMING.taxCircleStart),
+  taxCircleEnd:
+    hookLocal(BEATS.hookTaxCircle, TIMING.taxCircleStart) +
+    (TIMING.taxCircleEnd - TIMING.taxCircleStart),
+  redrawFocusStart: hookLocal(BEATS.hookZoomRight, TIMING.redrawFocusStart),
+  redrawFocusEnd:
+    hookLocal(BEATS.hookZoomRight, TIMING.redrawFocusStart) +
+    (TIMING.redrawFocusEnd - TIMING.redrawFocusStart),
+  measureBracketStart: hookLocal(
+    BEATS.hookMeasureBracket,
+    TIMING.measureBracketStart,
+  ),
+  measureNoteStart: hookLocal(BEATS.hookPrivateNote, TIMING.measureNoteStart),
+  redrawTaxWriteStart: hookLocal(
+    BEATS.hookRedrawTaxWrite,
+    TIMING.redrawTaxWriteStart,
+  ),
+  redrawTaxWriteEnd:
+    hookLocal(BEATS.hookRedrawTaxWrite, TIMING.redrawTaxWriteStart) +
+    (TIMING.redrawTaxWriteEnd - TIMING.redrawTaxWriteStart),
+  redrawTaxUnderlineStart: hookLocal(
+    BEATS.hookRedrawTaxUnderline,
+    TIMING.redrawTaxUnderlineStart,
+  ),
+  redrawTaxUnderlineEnd:
+    hookLocal(BEATS.hookRedrawTaxUnderline, TIMING.redrawTaxUnderlineStart) +
+    (TIMING.redrawTaxUnderlineEnd - TIMING.redrawTaxUnderlineStart),
+  redrawTaxPrincipalStart: hookLocal(
+    BEATS.hookRedrawTaxPrincipal,
+    TIMING.redrawTaxPrincipalStart,
+  ),
+  redrawTaxPrincipalEnd:
+    hookLocal(BEATS.hookRedrawTaxPrincipal, TIMING.redrawTaxPrincipalStart) +
+    (TIMING.redrawTaxPrincipalEnd - TIMING.redrawTaxPrincipalStart),
+  redrawTaxRateStart: hookLocal(
+    BEATS.hookRedrawTaxRate,
+    TIMING.redrawTaxRateStart,
+  ),
+  redrawTaxRateEnd:
+    hookLocal(BEATS.hookRedrawTaxRate, TIMING.redrawTaxRateStart) +
+    (TIMING.redrawTaxRateEnd - TIMING.redrawTaxRateStart),
+  redrawTaxResultStart: hookLocal(
+    BEATS.hookRedrawTaxResult,
+    TIMING.redrawTaxResultStart,
+  ),
+  redrawTaxResultEnd:
+    hookLocal(BEATS.hookRedrawTaxResult, TIMING.redrawTaxResultStart) +
+    (TIMING.redrawTaxResultEnd - TIMING.redrawTaxResultStart),
+  redrawTaxCircleStart: hookLocal(
+    BEATS.hookRedrawTaxCircle,
+    TIMING.redrawTaxCircleStart,
+  ),
+  redrawTaxCircleEnd:
+    hookLocal(BEATS.hookRedrawTaxCircle, TIMING.redrawTaxCircleStart) +
+    (TIMING.redrawTaxCircleEnd - TIMING.redrawTaxCircleStart),
+  bothZoomStart: hookLocal(BEATS.hookZoomBoth, TIMING.bothZoomStart),
+  bothZoomEnd:
+    hookLocal(BEATS.hookZoomBoth, TIMING.bothZoomStart) +
+    (TIMING.bothZoomEnd - TIMING.bothZoomStart),
+  circleLeftStart: hookLocal(BEATS.hookCircleLeft, TIMING.circleLeftStart),
+  circleLeftEnd:
+    hookLocal(BEATS.hookCircleLeft, TIMING.circleLeftStart) +
+    (TIMING.circleLeftEnd - TIMING.circleLeftStart),
+  circleRightStart: hookLocal(BEATS.hookCircleRight, TIMING.circleRightStart),
+  circleRightEnd:
+    hookLocal(BEATS.hookCircleRight, TIMING.circleRightStart) +
+    (TIMING.circleRightEnd - TIMING.circleRightStart),
+  bonusStart: hookLocal(BEATS.hookBonus, TIMING.bonusStart),
+};
+
+export type HookTiming = {
+  [K in keyof typeof DEFAULT_HOOK_TIMING]: number;
+};
 
 export const attentionRamp = (frame: number, start: number) => {
   const duration = 14;

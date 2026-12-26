@@ -4,7 +4,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { COLORS, TIMING } from "./constants";
+import { COLORS } from "./constants";
+import { useHookTiming } from "./HookTimingContext";
 
 const HAND_FONT =
   "'Bradley Hand', 'Segoe Print', 'Noteworthy', 'Comic Sans MS', cursive";
@@ -12,16 +13,17 @@ const HAND_FONT =
 export const TaxDeductionBonus: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const timing = useHookTiming();
 
   const pop = spring({
-    frame: frame - TIMING.bonusStart,
+    frame: frame - timing.bonusStart,
     fps,
     config: { damping: 9, stiffness: 170, mass: 0.7 },
   });
 
   const opacity = interpolate(
     frame,
-    [TIMING.bonusStart, TIMING.bonusStart + 5],
+    [timing.bonusStart, timing.bonusStart + 5],
     [0, 1],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );

@@ -1,5 +1,5 @@
 import { Easing, interpolate, useCurrentFrame } from "remotion";
-import { TIMING } from "./constants";
+import { useHookTiming } from "./HookTimingContext";
 
 type Props = {
   readonly children: React.ReactNode;
@@ -9,16 +9,17 @@ type Props = {
 export const CameraRig: React.FC<Props> = ({ children, customFrame }) => {
   const currentFrame = useCurrentFrame();
   const frame = customFrame ?? currentFrame;
+  const timing = useHookTiming();
 
   const baseScale = 1;
 
   const focusProgress = interpolate(
     frame,
     [
-      TIMING.focusStart,
-      TIMING.focusEnd,
-      TIMING.bothZoomStart,
-      TIMING.bothZoomEnd,
+      timing.focusStart,
+      timing.focusEnd,
+      timing.bothZoomStart,
+      timing.bothZoomEnd,
     ],
     [0, 1, 1, 0],
     {
@@ -30,7 +31,7 @@ export const CameraRig: React.FC<Props> = ({ children, customFrame }) => {
 
   const rightFocusProgress = interpolate(
     frame,
-    [TIMING.redrawFocusStart, TIMING.redrawFocusEnd],
+    [timing.redrawFocusStart, timing.redrawFocusEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -39,12 +40,12 @@ export const CameraRig: React.FC<Props> = ({ children, customFrame }) => {
     },
   );
 
-  const scale = baseScale + (TIMING.focusScale - 1) * focusProgress;
+  const scale = baseScale + (timing.focusScale - 1) * focusProgress;
 
   const focusX =
-    TIMING.focusX + (TIMING.redrawFocusX - TIMING.focusX) * rightFocusProgress;
+    timing.focusX + (timing.redrawFocusX - timing.focusX) * rightFocusProgress;
   const focusY =
-    TIMING.focusY + (TIMING.redrawFocusY - TIMING.focusY) * rightFocusProgress;
+    timing.focusY + (timing.redrawFocusY - timing.focusY) * rightFocusProgress;
 
   const baseTranslateY = 540 * (1 - baseScale);
   const focusTranslateX = 960 - scale * focusX;
@@ -56,7 +57,7 @@ export const CameraRig: React.FC<Props> = ({ children, customFrame }) => {
 
   const overviewProgress = interpolate(
     frame,
-    [TIMING.bothZoomStart, TIMING.bothZoomEnd],
+    [timing.bothZoomStart, timing.bothZoomEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -68,7 +69,7 @@ export const CameraRig: React.FC<Props> = ({ children, customFrame }) => {
   const pullback = interpolate(
     overviewProgress,
     [0, 1],
-    [1, TIMING.overviewScale],
+    [1, timing.overviewScale],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
 

@@ -10,9 +10,9 @@ import {
   FONT_FAMILY,
   LAYOUT,
   NEW_HOME,
-  TIMING,
   attentionRamp,
 } from "./constants";
+import { useHookTiming } from "./HookTimingContext";
 
 const LOAN_TOP = LAYOUT.baselineY - LAYOUT.barMaxHeight;
 
@@ -23,7 +23,6 @@ const START_Y = LOAN_TOP + 150;
 const END_X = BAR_LEFT - BAG_SIZE / 2 + 25;
 const END_Y = LAYOUT.baselineY - BAG_SIZE / 2 + 10;
 
-const FLIGHT_DURATION = TIMING.bagThud - TIMING.bagLaunch;
 const JUMP_HEIGHT = 240;
 
 const MoneyBag: React.FC = () => (
@@ -79,14 +78,16 @@ export const MoneyBagDrop: React.FC<MoneyBagDropProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const timing = useHookTiming();
+  const flightDuration = timing.bagThud - timing.bagLaunch;
 
-  if (frame < TIMING.bagLaunch) {
+  if (frame < timing.bagLaunch) {
     return null;
   }
 
   const p = Math.min(
     1,
-    Math.max(0, (frame - TIMING.bagLaunch) / FLIGHT_DURATION),
+    Math.max(0, (frame - timing.bagLaunch) / flightDuration),
   );
 
   const arc = Easing.in(Easing.quad)(p);
@@ -96,12 +97,12 @@ export const MoneyBagDrop: React.FC<MoneyBagDropProps> = ({
     START_Y + (END_Y - START_Y) * arc - JUMP_HEIGHT * Math.sin(Math.PI * arc);
 
   const launchPop = spring({
-    frame: frame - TIMING.bagLaunch,
+    frame: frame - timing.bagLaunch,
     fps,
     config: { damping: 11, stiffness: 200, mass: 0.7 },
   });
 
-  const sinceThud = frame - TIMING.bagThud;
+  const sinceThud = frame - timing.bagThud;
 
   const squash = interpolate(sinceThud, [0, 4, 12], [0, 0.6, 0], {
     extrapolateLeft: "clamp",
@@ -111,12 +112,12 @@ export const MoneyBagDrop: React.FC<MoneyBagDropProps> = ({
   const popScale = 0.7 + 0.3 * launchPop;
 
   const attention = attentionEnabled
-    ? attentionRamp(frame, TIMING.bagAttention)
+    ? attentionRamp(frame, timing.bagAttention)
     : 0;
 
   const mergeP = interpolate(
     frame,
-    [TIMING.mergeStart, TIMING.mergeEnd],
+    [timing.mergeStart, timing.mergeEnd],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -124,7 +125,7 @@ export const MoneyBagDrop: React.FC<MoneyBagDropProps> = ({
     },
   );
 
-  const isMerging = frame >= TIMING.mergeStart;
+  const isMerging = frame >= timing.mergeStart;
   const targetX = NEW_HOME.centerX;
   const targetY = NEW_HOME.centerY + 10;
 
