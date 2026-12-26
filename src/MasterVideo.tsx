@@ -22,19 +22,23 @@ import {
   HOOK_COMPARISON_DURATION_IN_FRAMES,
   REWIND_DURATION_IN_FRAMES,
 } from "./components/hook/constants";
+import {
+  AUDIO_DURATION_SEC,
+  BEATS,
+  END_SCREEN_BUFFER_FRAMES,
+  FPS,
+} from "./timings";
 
-const COLD_OPEN_DURATION = 555;
+const COLD_OPEN_DURATION = BEATS.hookStart - BEATS.opening;
 const TAX_TRAP_DURATION =
   HOOK_COMPARISON_DURATION_IN_FRAMES + REWIND_DURATION_IN_FRAMES;
-const PREVIOUS_END =
-  COLD_OPEN_DURATION + TAX_TRAP_DURATION + INVESTMENT_PROPERTY_DURATION;
+const TAX_TRAP_START = BEATS.hookStart;
+const INVESTMENT_PROPERTY_START = TAX_TRAP_START + TAX_TRAP_DURATION;
+const CLOSING_SCENE_START =
+  INVESTMENT_PROPERTY_START + INVESTMENT_PROPERTY_DURATION;
 
-const VISUAL_DURATION = PREVIOUS_END + CLOSING_SCENE_DURATION;
-export const VOICEOVER_FRAMES = 11481;
-export const MASTER_VIDEO_DURATION = Math.max(
-  VISUAL_DURATION,
-  VOICEOVER_FRAMES,
-);
+export const MASTER_VIDEO_DURATION =
+  Math.round(AUDIO_DURATION_SEC * FPS) + END_SCREEN_BUFFER_FRAMES;
 
 const FadeOutToCanvas: React.FC<{
   durationInFrames: number;
@@ -64,18 +68,22 @@ const FadeOutToCanvas: React.FC<{
 export const MasterVideo: React.FC = () => {
   return (
     <AbsoluteFill>
-      <Sequence durationInFrames={COLD_OPEN_DURATION} name="Cold Open">
+      <Sequence
+        from={BEATS.opening}
+        durationInFrames={COLD_OPEN_DURATION}
+        name="Cold Open"
+      >
         <ColdOpenIntro />
       </Sequence>
       <Sequence
-        from={COLD_OPEN_DURATION}
+        from={TAX_TRAP_START}
         durationInFrames={TAX_TRAP_DURATION}
         name="Scene 3 - Tax Trap + Rewind"
       >
         <Scene03TaxTrap />
       </Sequence>
       <Sequence
-        from={COLD_OPEN_DURATION + TAX_TRAP_DURATION}
+        from={INVESTMENT_PROPERTY_START}
         durationInFrames={INVESTMENT_PROPERTY_DURATION}
         name="Scene 4 - Investment Property"
       >
@@ -84,13 +92,13 @@ export const MasterVideo: React.FC = () => {
         </FadeOutToCanvas>
       </Sequence>
       <Sequence
-        from={PREVIOUS_END}
+        from={CLOSING_SCENE_START}
         durationInFrames={CLOSING_SCENE_DURATION}
         name="Closing Scene"
       >
         <ClosingScene />
       </Sequence>
-      <Audio src={staticFile("voiceover/Offset vs Redraw.wav")} />
+      <Audio src={staticFile("audio/voiceover.wav")} />
     </AbsoluteFill>
   );
 };

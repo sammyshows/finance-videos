@@ -10,29 +10,30 @@ export const END_SCREEN_BUFFER_FRAMES = s(10);
 export const BEATS = {
   // ───────────────────────── Scene 1 — Cold Open ─────────────────────────
   opening: 0, // city timelapse fades in; "OFFSET vs REDRAW" title
-  openingOffset: s(0.2), // "OFFSET" word springs in
-  openingVs: s(0.6), // "vs" word springs in
-  openingRedraw: s(1.1), // "REDRAW" word springs in
-  openingSameInterest: s(4), // green-check pill "SAME INTEREST SAVINGS" pops in
-  openingAccessToMoney: s(6), // green-check pill "ACCESS TO YOUR MONEY" pops in
-  openingTaxDifference: s(10), // red-cross pill "EXPENSIVE TAX DIFFERENCE" pops in
+  openingOffset: s(0), // "OFFSET" word springs in
+  openingVs: s(0.8), // "vs" word springs in (with REDRAW)
+  openingRedraw: s(0.8), // "REDRAW" word springs in
+  openingBothProvide: s(2.1), // "Both provide:" label springs in above the pills
+  openingSameInterest: s(3.0), // green-check pill "SAME INTEREST SAVINGS" pops in
+  openingAccessToMoney: s(5.2), // green-check pill "ACCESS TO YOUR MONEY" pops in
+  openingTaxDifference: s(9.2), // red-cross pill "EXPENSIVE TAX DIFFERENCE" pops in
   openingPointsClear: s(11.5), // the three pills fade out to clear the stage
-  openingAgendaOne: s(14), // agenda line "1. Optimise for Tax" springs in
-  openingAgendaTwo: s(16.5), // agenda line "2. The Hidden Traps" springs in
+  openingAgendaOne: s(11.9), // agenda line "1. Optimise for Tax" springs in
+  openingAgendaTwo: s(14.4), // agenda line "2. The Hidden Traps" springs in
   openingToDiagram: s(18), // city footage fades to the canvas diagram
 
   // ──────────────────── Scene 3a — Hook Comparison ──────────────────────
-  hookStart: s(19.2), // scene opens; house + centre divider appear
-  hookHomeReveal: s(0), // house icon reveals at top centre
-  hookHomeBadge: s(0), // "HOME" badge drops onto the house
-  hookOffsetBadge: s(0), // "OFFSET" badge drops over the left bar
-  hookRedrawBadge: s(0), // "REDRAW" badge drops over the right bar
-  hookBarsRise: s(0), // loan + redraw bar containers scale up
-  hookLoansFill: s(0), // both loan bars fill up to $800k
-  hookOffsetAligns: s(0), // offset bar slides into place beneath the loan
-  hookOffsetDeposit: s(0), // cash particles drop in; offset bar fills
-  hookLeftArrow: s(0), // left hand-drawn arrow sketches toward the loan
-  hookLeftInterestLabel: s(0), // "INTEREST CHARGED ON $600k" label pops
+  hookStart: s(19), // scene opens; house + centre divider appear
+  hookHomeReveal: s(20), // house icon reveals at top centre
+  hookHomeBadge: s(20.6), // "HOME" badge drops onto the house
+  hookOffsetBadge: s(25), // "OFFSET" badge drops over the left bar
+  hookRedrawBadge: s(28), // "REDRAW" badge drops over the right bar
+  hookBarsRise: s(30), // loan + redraw bar containers scale up
+  hookLoansFill: s(32), // both loan bars fill up to $800k
+  hookOffsetAligns: s(36), // offset bar slides into place beneath the loan
+  hookOffsetDeposit: s(40.5), // cash particles drop in; offset bar fills
+  hookLeftArrow: s(42), // left hand-drawn arrow sketches toward the loan
+  hookLeftInterestLabel: s(44), // "INTEREST CHARGED ON $600k" label pops
   hookRedrawDrops: s(0), // redraw balance drops to $600k (ghost segment)
   hookRightArrow: s(0), // right hand-drawn arrow sketches in
   hookRightInterestLabel: s(0), // "$600k" label pops on the right

@@ -11,6 +11,10 @@ import {
 import { Check, X } from "lucide-react";
 import { FONT_FAMILY } from "./components/hook/constants";
 import { CanvasBackground } from "./components/primitives/CanvasBackground";
+import { BEATS } from "./timings";
+
+const COLD_OPEN_DURATION = BEATS.hookStart - BEATS.opening;
+const at = (beat: number) => beat - BEATS.opening;
 
 const CORAL = "#EF4444";
 const TEXT_SHADOW = "0 8px 30px rgba(0, 0, 0, 0.6)";
@@ -32,21 +36,22 @@ const SetupText: React.FC = () => {
       fps,
       config: { damping: 13, mass: 0.7, stiffness: 170 },
     });
-  const offset = wordSpring(6);
-  const vs = wordSpring(36);
-  const redraw = wordSpring(66);
-  const sameInterest = wordSpring(126);
-  const accessMoney = wordSpring(186);
-  const taxLine = wordSpring(237);
-  const agendaOne = wordSpring(405);
-  const agendaTwo = wordSpring(465);
+  const offset = wordSpring(at(BEATS.openingOffset));
+  const vs = wordSpring(at(BEATS.openingVs));
+  const redraw = wordSpring(at(BEATS.openingRedraw));
+  const sameInterest = wordSpring(at(BEATS.openingSameInterest));
+  const accessMoney = wordSpring(at(BEATS.openingAccessToMoney));
+  const taxLine = wordSpring(at(BEATS.openingTaxDifference));
+  const agendaOne = wordSpring(at(BEATS.openingAgendaOne));
+  const agendaTwo = wordSpring(at(BEATS.openingAgendaTwo));
+  const bothProvide = wordSpring(at(BEATS.openingBothProvide));
   const pillsGrow = spring({
-    frame: frame - 345,
+    frame: frame - at(BEATS.openingPointsClear),
     fps,
     config: { damping: 11, mass: 0.35, stiffness: 380 },
   });
   const pillsShrink = spring({
-    frame: frame - 349,
+    frame: frame - (at(BEATS.openingPointsClear) + 4),
     fps,
     config: { damping: 200, mass: 0.35, stiffness: 380 },
     durationInFrames: 6,
@@ -55,10 +60,15 @@ const SetupText: React.FC = () => {
   const exitOpacity = 1;
   const exitTranslateY = -22 * pillsShrink;
   const exitBlur = 0;
-  const exit = interpolate(frame, [540, 555], [1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const exit = interpolate(
+    frame,
+    [at(BEATS.openingToDiagram), at(BEATS.openingToDiagram) + 15],
+    [1, 0],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    },
+  );
 
   const wordStyle = (progress: number): React.CSSProperties => ({
     opacity: progress * exit,
@@ -93,16 +103,35 @@ const SetupText: React.FC = () => {
         <span style={{ color: COLD.emerald, ...wordStyle(offset) }}>
           OFFSET
         </span>
-        <span style={{ color: COLD.muted, ...wordStyle(vs) }}>vs</span>
+        <span style={{ color: COLD.muted, fontSize: 42, ...wordStyle(vs) }}>
+          vs
+        </span>
         <span style={{ color: COLD.blue, ...wordStyle(redraw) }}>REDRAW</span>
+      </div>
+
+      <div
+        style={{
+          marginTop: 40,
+          fontSize: 38,
+          fontWeight: 700,
+          letterSpacing: "0.02em",
+          color: COLD.muted,
+          textShadow: TEXT_SHADOW,
+          opacity: bothProvide * exit,
+          translate: `0px ${interpolate(bothProvide, [0, 1], [24, 0]) + exitTranslateY}px`,
+          scale: interpolate(bothProvide, [0, 1], [0.96, 1]) * exitScale,
+          filter: `blur(${exitBlur}px)`,
+        }}
+      >
+        Both provide:
       </div>
 
       <div
         style={{
           position: "relative",
           width: "100%",
-          height: 330,
-          marginTop: 44,
+          height: 390,
+          marginTop: 52,
         }}
       >
         <div
@@ -177,15 +206,16 @@ const SetupText: React.FC = () => {
 
           <div
             style={{
-              padding: "14px 30px",
+              marginTop: 60,
+              padding: "16px 34px",
               borderRadius: 999,
               border: "1px solid rgba(239, 68, 68, 0.4)",
               backgroundColor: "rgba(18, 20, 23, 0.82)",
               backdropFilter: "blur(12px)",
               display: "flex",
               alignItems: "center",
-              gap: 14,
-              fontSize: 32,
+              gap: 15,
+              fontSize: 37,
               fontWeight: 700,
               letterSpacing: "0.12em",
               color: CORAL,
@@ -197,7 +227,7 @@ const SetupText: React.FC = () => {
             }}
           >
             <X
-              size={36}
+              size={40}
               strokeWidth={3.5}
               color={CORAL}
               style={{ flexShrink: 0 }}
@@ -221,6 +251,7 @@ const SetupText: React.FC = () => {
               display: "flex",
               alignItems: "baseline",
               gap: 20,
+              marginTop: -18,
               opacity: agendaOne,
               translate: interpolate(agendaOne, [0, 1], ["0px 30px", "0px 0px"]),
               scale: interpolate(agendaOne, [0, 1], [0.92, 1]),
@@ -246,7 +277,7 @@ const SetupText: React.FC = () => {
                 color: COLD.primary,
               }}
             >
-              Optimise for Tax
+              How the ATO actually treats them
             </span>
           </div>
 
@@ -255,6 +286,7 @@ const SetupText: React.FC = () => {
               display: "flex",
               alignItems: "baseline",
               gap: 20,
+              marginTop: 18,
               opacity: agendaTwo,
               translate: interpolate(agendaTwo, [0, 1], ["0px 30px", "0px 0px"]),
               scale: interpolate(agendaTwo, [0, 1], [0.92, 1]),
@@ -280,7 +312,7 @@ const SetupText: React.FC = () => {
                 color: COLD.primary,
               }}
             >
-              The Hidden Traps
+              The math that costs homeowners thousands
             </span>
           </div>
         </div>
@@ -292,34 +324,34 @@ const SetupText: React.FC = () => {
 const SoundDesign: React.FC = () => {
   return (
     <>
-      <Sequence from={6} durationInFrames={20}>
+      <Sequence from={at(BEATS.openingOffset)} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
       </Sequence>
-      <Sequence from={36} durationInFrames={20}>
+      <Sequence from={at(BEATS.openingRedraw)} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
       </Sequence>
-      <Sequence from={66} durationInFrames={20}>
+      <Sequence from={at(BEATS.openingBothProvide)} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
       </Sequence>
-      <Sequence from={126} durationInFrames={20}>
+      <Sequence from={at(BEATS.openingSameInterest)} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.26} />
       </Sequence>
-      <Sequence from={186} durationInFrames={20}>
+      <Sequence from={at(BEATS.openingAccessToMoney)} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.26} />
       </Sequence>
-      <Sequence from={237} durationInFrames={20}>
+      <Sequence from={at(BEATS.openingTaxDifference)} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.26} />
       </Sequence>
-      <Sequence from={343} durationInFrames={40}>
+      <Sequence from={at(BEATS.openingPointsClear)} durationInFrames={40}>
         <Audio src={staticFile("sfx/whoosh.wav")} volume={0.14} />
       </Sequence>
-      <Sequence from={405} durationInFrames={20}>
+      <Sequence from={at(BEATS.openingAgendaOne)} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
       </Sequence>
-      <Sequence from={465} durationInFrames={20}>
+      <Sequence from={at(BEATS.openingAgendaTwo)} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
       </Sequence>
-      <Sequence from={540} durationInFrames={45}>
+      <Sequence from={at(BEATS.openingToDiagram)} durationInFrames={45}>
         <Audio src={staticFile("sfx/whoosh.wav")} volume={0.2} />
       </Sequence>
     </>
@@ -328,10 +360,15 @@ const SoundDesign: React.FC = () => {
 
 export const ColdOpenIntro: React.FC = () => {
   const frame = useCurrentFrame();
-  const fadeToCanvas = interpolate(frame, [540, 555], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const fadeToCanvas = interpolate(
+    frame,
+    [at(BEATS.openingToDiagram), at(BEATS.openingToDiagram) + 15],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    },
+  );
 
   return (
     <AbsoluteFill
@@ -343,7 +380,7 @@ export const ColdOpenIntro: React.FC = () => {
       <CanvasBackground />
       <AbsoluteFill
         style={{
-          scale: interpolate(frame, [0, 555], [1, 1.07], {
+          scale: interpolate(frame, [0, COLD_OPEN_DURATION], [1, 1.07], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
