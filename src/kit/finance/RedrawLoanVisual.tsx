@@ -8,7 +8,7 @@ import {
 import { CashFlowParticles } from "./CashFlowParticles";
 import { DoodleAmount } from "./DoodleAmount";
 import { COLORS, FONT_FAMILY, LAYOUT, formatUSD } from "./constants";
-import { useHookTiming } from "./HookTimingContext";
+import { useKitTiming } from "./KitTimingContext";
 
 const LOAN_LEFT = LAYOUT.rightLoanX - LAYOUT.barWidth / 2;
 const LOAN_TOP = LAYOUT.baselineY - LAYOUT.barMaxHeight;
@@ -35,7 +35,7 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const timing = useHookTiming();
+  const timing = useKitTiming();
 
   const containerIn = interpolate(
     frame,

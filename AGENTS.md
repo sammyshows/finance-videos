@@ -1,3 +1,10 @@
+# Video template rules
+
+**Starting a new video? Read `TEMPLATE.md` first.** It covers the branch model
+(`main` = template, `video/<slug>` per video), the timing contract in
+`src/timings.ts`, the `src/kit` animation kit, sound design, icons, and render
+commands.
+
 ## Visual & Icon Rules
 - Never use emojis or placeholder boxes for icons.
 - For standard UI/finance concepts (houses, banks, shields, arrows, charts), import crisp SVGs from `lucide-react` first.

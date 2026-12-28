@@ -1,5 +1,5 @@
 import { Easing, interpolate, useCurrentFrame } from "remotion";
-import { useHookTiming } from "./HookTimingContext";
+import { useKitTiming } from "./KitTimingContext";
 
 type Props = {
   readonly children: React.ReactNode;
@@ -9,7 +9,7 @@ type Props = {
 export const CameraRig: React.FC<Props> = ({ children, customFrame }) => {
   const currentFrame = useCurrentFrame();
   const frame = customFrame ?? currentFrame;
-  const timing = useHookTiming();
+  const timing = useKitTiming();
 
   const baseScale = 1;
 

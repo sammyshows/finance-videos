@@ -7,7 +7,7 @@ import {
 } from "remotion";
 import { COLORS } from "./constants";
 import { HouseBadge } from "./HouseBadge";
-import { useHookTiming } from "./HookTimingContext";
+import { useKitTiming } from "./KitTimingContext";
 
 const HOUSE_SIZE = 340;
 const LEFT_HOUSE_X = 650;
@@ -18,7 +18,7 @@ const BADGE_DELAY = 16;
 export const OverlayComparison: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const timing = useHookTiming();
+  const timing = useKitTiming();
 
   const arrowIn = spring({
     frame: frame - timing.overlayArrowFrame,

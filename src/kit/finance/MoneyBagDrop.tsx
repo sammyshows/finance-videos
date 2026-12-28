@@ -12,7 +12,7 @@ import {
   NEW_HOME,
   attentionRamp,
 } from "./constants";
-import { useHookTiming } from "./HookTimingContext";
+import { useKitTiming } from "./KitTimingContext";
 
 const LOAN_TOP = LAYOUT.baselineY - LAYOUT.barMaxHeight;
 
@@ -78,7 +78,7 @@ export const MoneyBagDrop: React.FC<MoneyBagDropProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const timing = useHookTiming();
+  const timing = useKitTiming();
   const flightDuration = timing.bagThud - timing.bagLaunch;
 
   if (frame < timing.bagLaunch) {

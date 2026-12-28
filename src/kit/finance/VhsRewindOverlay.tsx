@@ -1,8 +1,9 @@
 import { AbsoluteFill, interpolate } from "remotion";
-import { REWIND_DURATION_IN_FRAMES, REWIND_FADE_OUT_START } from "./constants";
 
 type Props = {
   readonly localFrame: number;
+  readonly durationInFrames?: number;
+  readonly fadeOutStart?: number;
 };
 
 const TRACKING_BARS = [
@@ -36,10 +37,14 @@ const RewindGlyph: React.FC<{ readonly frame: number }> = ({ frame }) => {
   );
 };
 
-export const VhsRewindOverlay: React.FC<Props> = ({ localFrame }) => {
+export const VhsRewindOverlay: React.FC<Props> = ({
+  localFrame,
+  durationInFrames = 90,
+  fadeOutStart = 75,
+}) => {
   const exitOpacity = interpolate(
     localFrame,
-    [REWIND_FADE_OUT_START, REWIND_DURATION_IN_FRAMES - 1],
+    [fadeOutStart, durationInFrames - 1],
     [1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );

@@ -6,7 +6,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { COLORS, formatUSD } from "./constants";
-import { useHookTiming } from "./HookTimingContext";
+import { useKitTiming } from "./KitTimingContext";
 
 const HAND_FONT =
   "'Bradley Hand', 'Segoe Print', 'Noteworthy', 'Comic Sans MS', cursive";
@@ -66,7 +66,7 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const hookTiming = useHookTiming();
+  const hookTiming = useKitTiming();
   const t: TaxMathTiming =
     timing ?? {
       writeStart: hookTiming.taxWriteStart,

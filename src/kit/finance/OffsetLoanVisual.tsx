@@ -14,7 +14,7 @@ import {
   attentionRamp,
   formatUSD,
 } from "./constants";
-import { useHookTiming } from "./HookTimingContext";
+import { useKitTiming } from "./KitTimingContext";
 
 const LOAN_LEFT = LAYOUT.leftLoanX - LAYOUT.barWidth / 2;
 const OFFSET_LEFT = LAYOUT.leftOffsetX - LAYOUT.barWidth / 2;
@@ -48,7 +48,7 @@ export const OffsetLoanVisual: React.FC<OffsetLoanVisualProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const timing = useHookTiming();
+  const timing = useKitTiming();
   const collapseFrom = collapseStart ?? timing.offsetCollapseStart;
   const collapseTo = collapseEnd ?? timing.offsetCollapseEnd;
   const arrowFadeAt = arrowFadeFrame ?? timing.offsetCollapseStart;

@@ -29,7 +29,9 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "render": "remotion render MasterVideo out/master.mp4 --scale=2 --image-format=png --crf=16",
+    "render:still": "remotion still MasterVideo out/still.png --scale=2 --image-format=png"
   },
   "allowScripts": {
     "esbuild": false

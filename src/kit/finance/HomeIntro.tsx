@@ -5,7 +5,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { COLORS, FONT_FAMILY, LAYOUT, NEW_HOME } from "./constants";
-import { useHookTiming } from "./HookTimingContext";
+import { useKitTiming } from "./KitTimingContext";
 import { ForLeaseSign } from "./ForLeaseSign";
 import { HouseGraphic } from "./HouseHeader";
 
@@ -107,7 +107,7 @@ export const HomeIntro: React.FC<Props> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const timing = useHookTiming();
+  const timing = useKitTiming();
   const exitStart = exitStartFrame ?? timing.newHomeExitStart;
 
   const reveal = spring({

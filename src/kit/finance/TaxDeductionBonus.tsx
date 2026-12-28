@@ -5,7 +5,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { COLORS } from "./constants";
-import { useHookTiming } from "./HookTimingContext";
+import { useKitTiming } from "./KitTimingContext";
 
 const HAND_FONT =
   "'Bradley Hand', 'Segoe Print', 'Noteworthy', 'Comic Sans MS', cursive";
@@ -13,7 +13,7 @@ const HAND_FONT =
 export const TaxDeductionBonus: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const timing = useHookTiming();
+  const timing = useKitTiming();
 
   const pop = spring({
     frame: frame - timing.bonusStart,

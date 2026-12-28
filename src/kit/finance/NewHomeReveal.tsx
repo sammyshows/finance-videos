@@ -6,7 +6,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { COLORS, FONT_FAMILY, NEW_HOME } from "./constants";
-import { useHookTiming } from "./HookTimingContext";
+import { useKitTiming } from "./KitTimingContext";
 import { HouseGraphic } from "./HouseHeader";
 
 const HOUSE_HEIGHT = (NEW_HOME.houseSize * 104) / 120;
@@ -23,7 +23,7 @@ export const NewHomeReveal: React.FC<Props> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const timing = useHookTiming();
+  const timing = useKitTiming();
   const exitStart = exitStartFrame ?? timing.newHomeExitStart;
 
   const exitFrame = exitFrameOverride ?? frame;
