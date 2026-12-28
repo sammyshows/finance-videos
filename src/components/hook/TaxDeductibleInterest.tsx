@@ -85,6 +85,17 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
   const annualInterest = principal * ANNUAL_RATE;
   const total = resultValue ?? annualInterest;
 
+  const highlightProgress = interpolate(
+    frame,
+    [hookTiming.taxHighlightStart, hookTiming.taxHighlightStart + 20],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
+
   const writeProgress = interpolate(
     frame,
     [t.writeStart, t.writeEnd],
@@ -206,22 +217,43 @@ export const TaxDeductibleInterest: React.FC<Props> = ({
           opacity: writeOpacity,
         }}
       >
-        <div style={{ clipPath: revealClip(writeProgress) }}>
+        <div style={{ position: "relative" }}>
           <span
             style={{
-              display: "inline-block",
-              fontFamily: HAND_FONT,
-              fontSize: 42,
-              fontWeight: 600,
-              letterSpacing: 0.4,
-              lineHeight: 1.05,
-              whiteSpace: "nowrap",
-              color: COLORS.primary,
-              textShadow: "0 2px 8px rgba(15, 23, 42, 0.18)",
+              position: "absolute",
+              left: 0,
+              top: "8%",
+              height: "84%",
+              width: `${highlightProgress * 100}%`,
+              backgroundColor: "rgba(255, 255, 0, 0.78)",
+              borderRadius: 6,
+              zIndex: 0,
+              pointerEvents: "none",
+            }}
+          />
+          <div
+            style={{
+              clipPath: revealClip(writeProgress),
+              position: "relative",
+              zIndex: 1,
             }}
           >
-            {title}
-          </span>
+            <span
+              style={{
+                display: "inline-block",
+                fontFamily: HAND_FONT,
+                fontSize: 42,
+                fontWeight: 600,
+                letterSpacing: 0.4,
+                lineHeight: 1.05,
+                whiteSpace: "nowrap",
+                color: COLORS.primary,
+                textShadow: "0 2px 8px rgba(15, 23, 42, 0.18)",
+              }}
+            >
+              {title}
+            </span>
+          </div>
         </div>
 
         <span

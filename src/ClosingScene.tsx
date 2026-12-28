@@ -10,18 +10,25 @@ import {
 } from "remotion";
 import { CanvasBackground } from "./components/primitives/CanvasBackground";
 import { COLORS, FONT_FAMILY } from "./components/hook/constants";
+import { AUDIO_DURATION_SEC, BEATS, s } from "./timings";
+
+const closingLocal = (beat: number) => beat - BEATS.closingStart;
 
 export const TRANSITION_FRAMES = 15;
-export const RULE_CARD_DURATION = 350;
-export const CITY_OUTRO_DURATION = 270;
+// The closing runs from closingStart to the end of the voiceover (382s), so the
+// composition is cropped exactly where the audio ends.
 export const CLOSING_SCENE_DURATION =
-  TRANSITION_FRAMES + RULE_CARD_DURATION + CITY_OUTRO_DURATION;
+  s(AUDIO_DURATION_SEC) - BEATS.closingStart;
 
 const CARD_ENTRANCE_FRAMES = 18;
 const CARD_EXIT_FRAMES = 18;
 const CITY_FADE_IN_FRAMES = 24;
+// Slowed so the city clip fills the roll all the way to 382s.
+const CITY_PLAYBACK_RATE = 0.8;
 
-const CityOutro: React.FC = () => {
+const CityOutro: React.FC<{ readonly durationInFrames: number }> = ({
+  durationInFrames,
+}) => {
   const frame = useCurrentFrame();
 
   const fadeIn = interpolate(frame, [0, CITY_FADE_IN_FRAMES], [0, 1], {
@@ -30,7 +37,7 @@ const CityOutro: React.FC = () => {
   });
   const scale = interpolate(
     frame,
-    [0, CITY_OUTRO_DURATION],
+    [0, durationInFrames],
     [1, 1.07],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
@@ -46,6 +53,7 @@ const CityOutro: React.FC = () => {
         <Video
           src={staticFile("footage/city-timelapse.mp4")}
           muted
+          playbackRate={CITY_PLAYBACK_RATE}
           objectFit="cover"
           style={{ width: "100%", height: "100%" }}
         />
@@ -65,9 +73,10 @@ export const ClosingScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const cardExitStart = TRANSITION_FRAMES + RULE_CARD_DURATION;
+  const cardExitStart = closingLocal(BEATS.closingCityOutro);
   const cardExitEnd = cardExitStart + CARD_EXIT_FRAMES;
   const cityStart = cardExitStart;
+  const cityDuration = Math.max(0, CLOSING_SCENE_DURATION - cityStart);
 
   const entrance = spring({
     frame,
@@ -110,7 +119,7 @@ export const ClosingScene: React.FC = () => {
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
 
-  const taxRuleInStart = 152;
+  const taxRuleInStart = closingLocal(BEATS.closingAtoReference);
   const taxRuleInEnd = taxRuleInStart + CARD_ENTRANCE_FRAMES;
   const taxRuleOpacity = interpolate(
     frame,
@@ -136,10 +145,10 @@ export const ClosingScene: React.FC = () => {
 
       <Sequence
         from={cityStart}
-        durationInFrames={CITY_OUTRO_DURATION}
+        durationInFrames={cityDuration}
         name="Melbourne City Roll"
       >
-        <CityOutro />
+        <CityOutro durationInFrames={cityDuration} />
       </Sequence>
 
       <AbsoluteFill

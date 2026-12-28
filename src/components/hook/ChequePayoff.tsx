@@ -7,10 +7,10 @@ import {
 } from "remotion";
 import { LAYOUT } from "./constants";
 
-const CHEQUE_WIDTH = 160;
-const CHEQUE_HEIGHT = 96;
+export const CHEQUE_WIDTH = 160;
+export const CHEQUE_HEIGHT = 96;
 
-const Cheque: React.FC = () => (
+export const Cheque: React.FC = () => (
   <svg
     width={CHEQUE_WIDTH}
     height={CHEQUE_HEIGHT}

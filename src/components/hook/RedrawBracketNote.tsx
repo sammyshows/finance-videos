@@ -21,7 +21,7 @@ export const RedrawBracketNote: React.FC<Props> = ({
   bracketStart,
   noteStart,
   slideX,
-  noteText = "income producing\n(tax deductible)",
+  noteText = "investment use\n(tax deductible)",
   fadeOutFrame,
   fadeOutDuration = 24,
 }) => {

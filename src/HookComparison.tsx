@@ -24,12 +24,14 @@ import { HomeIntro } from "./components/hook/HomeIntro";
 import { MoneyBagDrop } from "./components/hook/MoneyBagDrop";
 import { NewHomeReveal } from "./components/hook/NewHomeReveal";
 import { OffsetLoanVisual } from "./components/hook/OffsetLoanVisual";
+import { OverlayComparison } from "./components/hook/OverlayComparison";
 import { RedrawLoanVisual } from "./components/hook/RedrawLoanVisual";
 import { TaxDeductibleInterest } from "./components/hook/TaxDeductibleInterest";
 import { TaxDeductionBonus } from "./components/hook/TaxDeductionBonus";
 
-const SoundDesign: React.FC = () => {
-  const timing = useHookTiming();
+const OVERLAY_FADE_FRAMES = 24;
+
+const SoundDesign: React.FC = () => {  const timing = useHookTiming();
   return (
     <>
       <Sequence durationInFrames={20}>
@@ -149,7 +151,7 @@ const SoundDesign: React.FC = () => {
       <Sequence from={timing.redrawTaxResultStart} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.24} />
       </Sequence>
-      <Sequence from={timing.circleLeftStart} durationInFrames={40}>
+      <Sequence from={timing.taxCircleStart} durationInFrames={40}>
         <Audio src={staticFile("sfx/scribble.wav")} volume={0.18} />
       </Sequence>
       <Sequence from={timing.circleRightStart} durationInFrames={40}>
@@ -157,6 +159,15 @@ const SoundDesign: React.FC = () => {
       </Sequence>
       <Sequence from={timing.bonusStart} durationInFrames={40}>
         <Audio src={staticFile("sfx/ding.wav")} volume={0.28} />
+      </Sequence>
+      <Sequence from={timing.overlayHomeFrame} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={timing.overlayInvestmentFrame} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={timing.overlayArrowFrame} durationInFrames={24}>
+        <Audio src={staticFile("sfx/scribble.wav")} volume={0.18} />
       </Sequence>
     </>
   );
@@ -183,6 +194,7 @@ type HookComparisonProps = {
   readonly redrawSplitProgress?: number;
   readonly redrawSplitOffsetX?: number;
   readonly redrawPrivateBarScale?: number;
+  readonly redrawInvestmentBarScale?: number;
   readonly dividerFade?: number;
 };
 
@@ -203,6 +215,7 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
   redrawSplitProgress,
   redrawSplitOffsetX,
   redrawPrivateBarScale,
+  redrawInvestmentBarScale,
   dividerFade = 1,
 }) => {
   const currentFrame = useCurrentFrame();
@@ -215,6 +228,18 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
     frame,
     [timing.focusStart, timing.focusEnd],
     [1, 0.12],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
+  const overlayOpacity = interpolate(
+    frame,
+    [
+      timing.overlayIn,
+      timing.overlayIn + OVERLAY_FADE_FRAMES,
+      timing.overlayOut,
+      timing.overlayOut + OVERLAY_FADE_FRAMES,
+    ],
+    [0, 1, 1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
 
@@ -282,6 +307,7 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
             splitProgress={redrawSplitProgress}
             splitOffsetX={redrawSplitOffsetX}
             privateBarScale={redrawPrivateBarScale}
+            investmentScale={redrawInvestmentBarScale}
           />
           <NewHomeReveal
             exitFrameOverride={newHomeExitFrame}
@@ -305,8 +331,6 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
           <TaxDeductibleInterest
             left={315}
             top={510}
-            circleStart={timing.circleLeftStart}
-            circleEnd={timing.circleLeftEnd}
           />
           <TaxDeductibleInterest
             principal={600000}
@@ -335,6 +359,24 @@ export const HookComparison: React.FC<HookComparisonProps> = ({
       </Sequence>
 
       {customFrame === undefined ? <SoundDesign /> : null}
+
+      {customFrame === undefined ? (
+        <AbsoluteFill
+          style={{
+            opacity: overlayOpacity,
+            backdropFilter: "blur(22px)",
+            WebkitBackdropFilter: "blur(22px)",
+            backgroundColor: "rgba(246, 248, 251, 0.55)",
+            pointerEvents: "none",
+          }}
+        />
+      ) : null}
+
+      {customFrame === undefined ? (
+        <AbsoluteFill style={{ opacity: overlayOpacity, pointerEvents: "none" }}>
+          <OverlayComparison />
+        </AbsoluteFill>
+      ) : null}
       </AbsoluteFill>
     </HookTimingContext.Provider>
   );

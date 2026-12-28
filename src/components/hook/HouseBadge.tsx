@@ -24,6 +24,8 @@ type Props = {
   readonly badgeColor: string;
   readonly badgeShadow: string;
   readonly rotate?: number;
+  readonly badgeScale?: number;
+  readonly badgeOffsetY?: number;
   readonly forLeaseFrame?: number;
   readonly exitStartFrame?: number;
   readonly icons?: readonly IconStep[];
@@ -40,6 +42,8 @@ export const HouseBadge: React.FC<Props> = ({
   badgeColor,
   badgeShadow,
   rotate = -3,
+  badgeScale = 1,
+  badgeOffsetY = 0,
   forLeaseFrame,
   exitStartFrame,
   icons,
@@ -129,8 +133,15 @@ export const HouseBadge: React.FC<Props> = ({
       >
         {icons && icons.length > 0 ? (
           icons.map((step, index) => {
-            const nextStart =
-              icons[index + 1]?.startFrame ?? Number.POSITIVE_INFINITY;
+            // Next icon by TIME, not array order, so disabled / out-of-order
+            // icons (e.g. a parked beat) don't leave an earlier icon stuck on.
+            const nextStart = icons.reduce(
+              (min, other) =>
+                other.startFrame > step.startFrame
+                  ? Math.min(min, other.startFrame)
+                  : min,
+              Number.POSITIVE_INFINITY,
+            );
             const isFirst = index === 0;
             const inP = isFirst
               ? 1
@@ -181,9 +192,9 @@ export const HouseBadge: React.FC<Props> = ({
         style={{
           position: "absolute",
           left: 0,
-          top: -height / 2 - 58,
+          top: -height / 2 - 58 + badgeOffsetY,
           translate: `-50% ${(1 - badgeIn) * -90}px`,
-          scale: 0.55 + 0.45 * badgeIn,
+          scale: (0.55 + 0.45 * badgeIn) * badgeScale,
           rotate: `${rotate}deg`,
           opacity: badgeOpacity,
           transformOrigin: "center center",

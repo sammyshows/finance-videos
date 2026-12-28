@@ -19,26 +19,20 @@ import {
   TRANSITION_FRAMES,
 } from "./ClosingScene";
 import {
-  HOOK_COMPARISON_DURATION_IN_FRAMES,
-  REWIND_DURATION_IN_FRAMES,
-} from "./components/hook/constants";
-import {
   AUDIO_DURATION_SEC,
   BEATS,
-  END_SCREEN_BUFFER_FRAMES,
   FPS,
 } from "./timings";
 
 const COLD_OPEN_DURATION = BEATS.hookStart - BEATS.opening;
-const TAX_TRAP_DURATION =
-  HOOK_COMPARISON_DURATION_IN_FRAMES + REWIND_DURATION_IN_FRAMES;
 const TAX_TRAP_START = BEATS.hookStart;
-const INVESTMENT_PROPERTY_START = TAX_TRAP_START + TAX_TRAP_DURATION;
-const CLOSING_SCENE_START =
-  INVESTMENT_PROPERTY_START + INVESTMENT_PROPERTY_DURATION;
+// Scene 3 runs until Scene 4's invStart beat, so Scene 4's internal frames
+// (derived from BEATS relative to invStart) line up with the master timeline.
+const TAX_TRAP_DURATION = BEATS.invStart - BEATS.hookStart;
+const INVESTMENT_PROPERTY_START = BEATS.invStart;
+const CLOSING_SCENE_START = BEATS.closingStart;
 
-export const MASTER_VIDEO_DURATION =
-  Math.round(AUDIO_DURATION_SEC * FPS) + END_SCREEN_BUFFER_FRAMES;
+export const MASTER_VIDEO_DURATION = Math.round(AUDIO_DURATION_SEC * FPS);
 
 const FadeOutToCanvas: React.FC<{
   durationInFrames: number;
@@ -69,7 +63,7 @@ export const MasterVideo: React.FC = () => {
   return (
     <AbsoluteFill
       style={{
-        translate: "-2px 0px"
+        translate: "-3px 0px"
       }}
     >
       <Sequence

@@ -167,6 +167,12 @@ export const DEFAULT_HOOK_TIMING = {
   rightArrowFrame: 770,
   rightInterestLabelFrame: 850,
   redrawDropFrame: 630,
+  taxHighlightStart: 1_000_000,
+  overlayIn: 1_000_000,
+  overlayOut: 1_000_100,
+  overlayHomeFrame: 1_000_200,
+  overlayInvestmentFrame: 1_000_300,
+  overlayArrowFrame: 1_000_400,
 };
 
 export const HOOK_TIMING = {
@@ -311,26 +317,21 @@ export const HOOK_TIMING = {
   redrawTaxResultEnd:
     hookLocal(BEATS.hookRedrawTaxResult, TIMING.redrawTaxResultStart) +
     (TIMING.redrawTaxResultEnd - TIMING.redrawTaxResultStart),
-  redrawTaxCircleStart: hookLocal(
-    BEATS.hookRedrawTaxCircle,
-    TIMING.redrawTaxCircleStart,
-  ),
-  redrawTaxCircleEnd:
-    hookLocal(BEATS.hookRedrawTaxCircle, TIMING.redrawTaxCircleStart) +
-    (TIMING.redrawTaxCircleEnd - TIMING.redrawTaxCircleStart),
   bothZoomStart: hookLocal(BEATS.hookZoomBoth, TIMING.bothZoomStart),
   bothZoomEnd:
     hookLocal(BEATS.hookZoomBoth, TIMING.bothZoomStart) +
     (TIMING.bothZoomEnd - TIMING.bothZoomStart),
-  circleLeftStart: hookLocal(BEATS.hookCircleLeft, TIMING.circleLeftStart),
-  circleLeftEnd:
-    hookLocal(BEATS.hookCircleLeft, TIMING.circleLeftStart) +
-    (TIMING.circleLeftEnd - TIMING.circleLeftStart),
   circleRightStart: hookLocal(BEATS.hookCircleRight, TIMING.circleRightStart),
   circleRightEnd:
     hookLocal(BEATS.hookCircleRight, TIMING.circleRightStart) +
     (TIMING.circleRightEnd - TIMING.circleRightStart),
   bonusStart: hookLocal(BEATS.hookBonus, TIMING.bonusStart),
+  taxHighlightStart: hookLocal(BEATS.hookTaxHighlight, 1_000_000),
+  overlayIn: hookLocal(BEATS.hookOverlayIn, 1_000_000),
+  overlayOut: hookLocal(BEATS.hookOverlayOut, 1_000_100),
+  overlayHomeFrame: hookLocal(BEATS.hookOverlayHome, 1_000_200),
+  overlayInvestmentFrame: hookLocal(BEATS.hookOverlayInvestment, 1_000_300),
+  overlayArrowFrame: hookLocal(BEATS.hookOverlayArrow, 1_000_400),
 };
 
 export type HookTiming = {

@@ -75,7 +75,10 @@ const SetupText: React.FC = () => {
     display: "inline-block",
     translate: interpolate(progress, [0, 1], ["0px 40px", "0px 0px"]),
     scale: interpolate(progress, [0, 1], [0.94, 1]),
-    filter: `blur(${interpolate(progress, [0, 1], [8, 0])}px)`,
+    filter: `blur(${interpolate(progress, [0, 1], [8, 0], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    })}px)`,
   });
 
   return (
@@ -255,7 +258,10 @@ const SetupText: React.FC = () => {
               opacity: agendaOne * exit,
               translate: interpolate(agendaOne, [0, 1], ["0px 30px", "0px 0px"]),
               scale: interpolate(agendaOne, [0, 1], [0.92, 1]),
-              filter: `blur(${interpolate(agendaOne, [0, 1], [8, 0])}px)`,
+              filter: `blur(${interpolate(agendaOne, [0, 1], [8, 0], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              })}px)`,
               textShadow: TEXT_SHADOW,
             }}
           >
@@ -290,7 +296,10 @@ const SetupText: React.FC = () => {
               opacity: agendaTwo * exit,
               translate: interpolate(agendaTwo, [0, 1], ["0px 30px", "0px 0px"]),
               scale: interpolate(agendaTwo, [0, 1], [0.92, 1]),
-              filter: `blur(${interpolate(agendaTwo, [0, 1], [8, 0])}px)`,
+              filter: `blur(${interpolate(agendaTwo, [0, 1], [8, 0], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              })}px)`,
               textShadow: TEXT_SHADOW,
             }}
           >
@@ -390,6 +399,7 @@ export const ColdOpenIntro: React.FC = () => {
         <Video
           src={staticFile("footage/city-timelapse.mp4")}
           muted
+          playbackRate={0.7}
           objectFit="cover"
           style={{ width: "100%", height: "100%" }}
         />

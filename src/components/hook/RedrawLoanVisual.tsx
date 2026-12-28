@@ -22,6 +22,7 @@ type RedrawLoanVisualProps = {
   readonly splitProgress?: number;
   readonly splitOffsetX?: number;
   readonly privateBarScale?: number;
+  readonly investmentScale?: number;
 };
 
 export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
@@ -30,6 +31,7 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
   splitProgress = 0,
   splitOffsetX = 0,
   privateBarScale = 1,
+  investmentScale = 1,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -108,7 +110,7 @@ export const RedrawLoanVisual: React.FC<RedrawLoanVisualProps> = ({
   const baseHeight = Math.max(0, activeHeight - addedHeight);
 
   const blueHeight = baseHeight * barScale * privateBarScale;
-  const orangeHeight = addedHeight * barScale;
+  const orangeHeight = addedHeight * barScale * investmentScale;
 
   const trackHeight = LAYOUT.barMaxHeight - LAYOUT.offsetHeight * splitProgress;
   const trackTop = LAYOUT.baselineY - trackHeight;

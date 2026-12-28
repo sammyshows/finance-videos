@@ -11,6 +11,25 @@
 - Already saved: `public/icons/bathtub.svg`, `car.svg`, `beach.svg`, `business.svg`, `shares.svg`.
 - Other good detailed color sets: `noto:*`, `twemoji:*`, `openmoji:*`. Reserve `lucide-react` for simple monochrome UI glyphs.
 
+## Spring & Animation Rules (avoid render-only glitches)
+`spring()` **overshoots past 1** (e.g. `{damping:13, mass:0.7, stiffness:170}` peaks at ~1.095). If you feed raw spring output into `interpolate()` for a CSS property that has an **invalid range**, the intermediate frames become invalid CSS and the browser silently drops that declaration → a 1–2 frame flash. This is invisible in Remotion Studio (live playback skips past it) but obvious in the rendered/encoded video and when stepping frames.
+
+- **Always clamp** interpolations that map a spring into a bounded CSS value:
+  ```ts
+  const progress = spring({ frame: frame - delay, fps, config: {...} });
+  // WRONG — blur goes negative on overshoot frames → invalid → filter dropped → flash
+  filter: `blur(${interpolate(progress, [0, 1], [8, 0])}px)`,
+  // RIGHT
+  filter: `blur(${interpolate(progress, [0, 1], [8, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  })}px)`,
+  ```
+- Most dangerous: `filter: blur()` / `drop-shadow()` radii, `borderRadius`, `strokeWidth`, and any `Math.max(0, …)`-style value. **Negative blur is invalid CSS** and is the #1 cause of pop-in text/icon flashes.
+- `opacity`, `scale`, and `translate` overshoot are harmless (CSS clamps opacity to [0,1]; slight scale/position overshoot is the intended spring feel), so only clamp props with a hard invalid range.
+- When reusing a spring for several props, clamp each `interpolate` individually — don't assume one clamp covers the others.
+- **Verify fixes by rendering**, not just preview: render the affected frame range as a PNG sequence (`npx remotion render <id> out --sequence --frames=A-B --image-format=png`) and diff pre/post or per-frame luma to confirm the bad frames are gone.
+
 ## Sound Design Rules (Local Sonic Kit)
 Whenever you create or update a Remotion scene with animated visual events, sync sound effects from `public/sfx/` using `<Audio>` from `@remotion/media` (or `remotion`).
 

@@ -18,6 +18,8 @@ import { HouseBadge } from "./components/hook/HouseBadge";
 import { HouseGraphic } from "./components/hook/HouseHeader";
 import { InvestmentStamp } from "./components/hook/InvestmentStamp";
 import { RedrawBracketNote } from "./components/hook/RedrawBracketNote";
+import { SoldInvestmentSequence } from "./components/hook/SoldInvestmentSequence";
+import { SplitLoanBadge } from "./components/hook/SplitLoanBadge";
 import { TaxDeductibleInterest } from "./components/hook/TaxDeductibleInterest";
 import {
   CASH_BAG_LANDED_FRAME,
@@ -27,93 +29,117 @@ import {
   TIMING,
   formatUSD,
 } from "./components/hook/constants";
+import { BEATS } from "./timings";
 
-const REVERSE_CAR_START = 0;
-const REVERSE_CAR_END = 140;
-const BADGE_SLAM_START = 200;
-const BADGE_IMPACT = 212;
-const FOR_LEASE_FRAME = 260;
-const PAUSE_END = FOR_LEASE_FRAME + 60;
+// Scene 4 local frames are derived from BEATS relative to invStart.
+const inv = (beat: number) => beat - BEATS.invStart;
+
+const REVERSE_CAR_START = inv(BEATS.invStart);
+const REVERSE_CAR_END = REVERSE_CAR_START + 140;
+const BADGE_SLAM_START = inv(BEATS.invStampSlam);
+const BADGE_IMPACT = BADGE_SLAM_START + 12;
+const FOR_LEASE_FRAME = inv(BEATS.invForLease);
 const RAMP_FRAMES = 18;
-const MERGE_BEGIN_LOCAL = PAUSE_END + RAMP_FRAMES;
-const ARROW_FADE_SCENE = TIMING.offsetCollapseStart;
-const COLLAPSE_SCENE_START = TIMING.offsetCollapseStart;
-const COLLAPSE_SCENE_END = TIMING.offsetCollapseEnd;
+const MERGE_BEGIN_LOCAL = inv(BEATS.invMergeStart);
+const PAUSE_END = MERGE_BEGIN_LOCAL - RAMP_FRAMES;
+
+const COLLAPSE_DURATION =
+  TIMING.offsetCollapseEnd - TIMING.offsetCollapseStart;
+const COLLAPSE_LOCAL = inv(BEATS.invOffsetCollapse);
+
+// After the merge begins, sceneFrame advances 1:1 with localFrame. Mapping the
+// offset-collapse beat into sceneFrame space makes the drain follow the beat
+// (and finish before the loan amounts are written) instead of the legacy 1445.
+const sceneFrameForLocal = (local: number) =>
+  TIMING.mergeStart + (local - MERGE_BEGIN_LOCAL);
+const COLLAPSE_SCENE_START = Math.max(
+  TIMING.mergeStart,
+  sceneFrameForLocal(COLLAPSE_LOCAL),
+);
+const COLLAPSE_SCENE_END = COLLAPSE_SCENE_START + COLLAPSE_DURATION;
+const ARROW_FADE_SCENE = COLLAPSE_SCENE_START;
 const MERGE_END_SCENE = COLLAPSE_SCENE_END + 7;
 
 const MERGE_END_LOCAL =
   MERGE_BEGIN_LOCAL + (TIMING.mergeEnd - TIMING.mergeStart);
-const COLLAPSE_LOCAL =
-  MERGE_BEGIN_LOCAL + (COLLAPSE_SCENE_START - TIMING.mergeStart);
-const COLLAPSE_END_LOCAL =
-  MERGE_BEGIN_LOCAL + (COLLAPSE_SCENE_END - TIMING.mergeStart);
-const HOUSE_EXIT_LOCAL = COLLAPSE_END_LOCAL + 60;
-const HOUSE_EXIT_DURATION = 64;
+const HOUSE_EXIT_LOCAL = inv(BEATS.invHomeExit);
 const EXIT_LOCAL = HOUSE_EXIT_LOCAL;
 
-const BAR_SLIDE_START = EXIT_LOCAL + HOUSE_EXIT_DURATION + 60;
+const BAR_SLIDE_START = inv(BEATS.invBarSlide);
 const BAR_SLIDE_END = BAR_SLIDE_START + 70;
 const BAR_SLIDE_DISTANCE = -255;
-const LEFT_MATH_START = BAR_SLIDE_END + 30;
+const LEFT_MATH_START = inv(BEATS.invLeftTaxWrite);
 
 const LEFT_MATH_TIMING = {
   writeStart: LEFT_MATH_START,
   writeEnd: LEFT_MATH_START + 56,
-  underlineStart: LEFT_MATH_START + 54,
-  underlineEnd: LEFT_MATH_START + 82,
-  principalStart: LEFT_MATH_START + 82,
-  principalEnd: LEFT_MATH_START + 96,
-  rateStart: LEFT_MATH_START + 96,
-  rateEnd: LEFT_MATH_START + 110,
-  resultStart: LEFT_MATH_START + 92,
-  resultEnd: LEFT_MATH_START + 106,
-  circleStart: LEFT_MATH_START + 114,
-  circleEnd: LEFT_MATH_START + 148,
+  underlineStart: inv(BEATS.invLeftTaxUnderline),
+  underlineEnd: inv(BEATS.invLeftTaxUnderline) + 28,
+  principalStart: inv(BEATS.invLeftTaxPrincipal),
+  principalEnd: inv(BEATS.invLeftTaxPrincipal) + 14,
+  rateStart: inv(BEATS.invLeftTaxRate),
+  rateEnd: inv(BEATS.invLeftTaxRate) + 16,
+  resultStart: inv(BEATS.invLeftTaxResult),
+  resultEnd: inv(BEATS.invLeftTaxResult) + 14,
+  circleStart: inv(BEATS.invLeftTaxCircle),
+  circleEnd: inv(BEATS.invLeftTaxCircle) + 34,
 };
 
-const BRACKET_START = LEFT_MATH_TIMING.circleEnd + 24;
-const NOTE_START = BRACKET_START + 24;
-const REDRAW_SLIDE_START = NOTE_START + 30;
+const BRACKET_START = inv(BEATS.invBracket);
+const NOTE_START = inv(BEATS.invIncomeNote);
+const REDRAW_SLIDE_START = inv(BEATS.invRedrawSlide);
 const REDRAW_SLIDE_END = REDRAW_SLIDE_START + 70;
 const REDRAW_SLIDE_DISTANCE = 360;
-const RIGHT_MATH_START = REDRAW_SLIDE_END + 12;
+const RIGHT_MATH_START = inv(BEATS.invRightTaxWrite);
 
 const RIGHT_MATH_TIMING = {
   writeStart: RIGHT_MATH_START,
   writeEnd: RIGHT_MATH_START + 56,
-  underlineStart: RIGHT_MATH_START + 54,
-  underlineEnd: RIGHT_MATH_START + 82,
-  principalStart: RIGHT_MATH_START + 88,
-  principalEnd: RIGHT_MATH_START + 102,
-  rateStart: RIGHT_MATH_START + 132,
-  rateEnd: RIGHT_MATH_START + 148,
-  resultStart: RIGHT_MATH_START + 178,
-  resultEnd: RIGHT_MATH_START + 192,
-  circleStart: RIGHT_MATH_START + 200,
-  circleEnd: RIGHT_MATH_START + 234,
+  underlineStart: inv(BEATS.invRightTaxUnderline),
+  underlineEnd: inv(BEATS.invRightTaxUnderline) + 28,
+  principalStart: inv(BEATS.invRightTaxPrincipal),
+  principalEnd: inv(BEATS.invRightTaxPrincipal) + 14,
+  rateStart: inv(BEATS.invRightTaxRate),
+  rateEnd: inv(BEATS.invRightTaxRate) + 16,
+  resultStart: inv(BEATS.invRightTaxResult),
+  resultEnd: inv(BEATS.invRightTaxResult) + 14,
+  circleStart: inv(BEATS.invRightTaxCircle),
+  circleEnd: inv(BEATS.invRightTaxCircle) + 34,
 };
 
-const HOUSE1_FRAME = RIGHT_MATH_TIMING.circleEnd + 64;
-const HOUSE2_FRAME = HOUSE1_FRAME + 36;
+const HOUSE1_FRAME = inv(BEATS.invHouse1);
+const HOUSE2_FRAME = inv(BEATS.invHouse2);
 const HOUSE_BADGE_DELAY = 16;
-const HOUSE2_SIGN_FRAME = HOUSE2_FRAME + 18;
+const HOUSE2_SIGN_FRAME = inv(BEATS.invForLease2);
 
 const HOUSE_SIZE = 340;
 const ICON_SIZE = 250;
 
-const AMOUNT_600_START = COLLAPSE_END_LOCAL;
-const AMOUNT_150_START = COLLAPSE_END_LOCAL + 20;
-const AMOUNT_450_START = COLLAPSE_END_LOCAL + 40;
+const AMOUNT_800_START = inv(BEATS.invAmount800);
+const AMOUNT_200_START = inv(BEATS.invAmount200);
+const AMOUNT_600_START = inv(BEATS.invAmount600);
 const AMOUNT_DRAW_FRAMES = 18;
 
-const PRIVATE_BATH_FRAME = HOUSE2_SIGN_FRAME + 60;
-const PRIVATE_CAR_FRAME = PRIVATE_BATH_FRAME + 45;
-const PRIVATE_BEACH_FRAME = PRIVATE_CAR_FRAME + 45;
-const INVEST_BUSINESS_FRAME = PRIVATE_BEACH_FRAME + 60;
-const INVEST_SHARES_FRAME = INVEST_BUSINESS_FRAME + 45;
+const SOLD_HOUSE_FRAME = inv(BEATS.invSoldHouse);
+const SOLD_SIGN_FRAME = inv(BEATS.invSoldSign);
+const SOLD_CHEQUES_FRAME = inv(BEATS.invSoldCheques);
+const SOLD_WALLET_FRAME = inv(BEATS.invSoldWallet);
+const SOLD_PAYOFF_FRAME = inv(BEATS.invSoldPayoff);
+const SOLD_WALLET_HIT_1 = inv(BEATS.invSoldWalletHit1);
+const SOLD_WALLET_HIT_2 = inv(BEATS.invSoldWalletHit2);
+const SOLD_LOAN_HIT = inv(BEATS.invSoldLoanHit);
+const SOLD_EXIT_FRAME = inv(BEATS.invSoldExit);
+const SOLD_INVESTMENT_CLEAR_FRAMES = 16;
+const SOLD_INVESTMENT_REFILL_FRAMES = 24;
 
-const ICONS_EXIT_START = INVEST_SHARES_FRAME + 45;
-const REDRAW_ZOOM_START = ICONS_EXIT_START;
+const PRIVATE_BATH_FRAME = inv(BEATS.invBathIcon);
+const PRIVATE_CAR_FRAME = inv(BEATS.invCarIcon);
+const PRIVATE_BEACH_FRAME = inv(BEATS.invBeachIcon);
+const INVEST_BUSINESS_FRAME = inv(BEATS.invBusinessIcon);
+const INVEST_SHARES_FRAME = inv(BEATS.invSharesIcon);
+
+const ICONS_EXIT_START = inv(BEATS.invHousesExit);
+const REDRAW_ZOOM_START = inv(BEATS.invRedrawZoom);
 const REDRAW_ZOOM_END = REDRAW_ZOOM_START + 70;
 const ANNOTATION_FADE_START = REDRAW_ZOOM_START + 3;
 const ANNOTATION_FADE_DURATION = 6;
@@ -127,54 +153,47 @@ const AMOUNT_FADE_START = HOUSE_BLUR_IN_START;
 const AMOUNT_FADE_DURATION = 22;
 
 const LABEL_DRAW_FRAMES = 18;
-const LABEL_TO_CHEQUE_DELAY = 60;
-const PRIVATE_LABEL_START = REDRAW_ZOOM_END + 12;
-const INVEST_LABEL_START = PRIVATE_LABEL_START + LABEL_DRAW_FRAMES;
-const LABELS_END = INVEST_LABEL_START + LABEL_DRAW_FRAMES;
+const PRIVATE_LABEL_START = inv(BEATS.invPrivateLabel);
+const INVEST_LABEL_START = inv(BEATS.invInvestmentLabel);
 
 const CHEQUE_FLY_DURATION = 22;
-const CHEQUE_IN_START = LABELS_END + LABEL_TO_CHEQUE_DELAY;
-const CHEQUE_FLY_START = CHEQUE_IN_START + 20 + 60;
-const CHEQUE_HIT_1 = CHEQUE_FLY_START + CHEQUE_FLY_DURATION;
+const CHEQUE_IN_START = inv(BEATS.invChequeIn);
+const CHEQUE_FLY_START = inv(BEATS.invChequeFly);
+const CHEQUE_HIT_1 = inv(BEATS.invChequeHit1);
 
-const CHEQUE_GROUP_IN_START = CHEQUE_HIT_1 + 20 + 60;
+const CHEQUE_GROUP_IN_START = inv(BEATS.invChequeGroupIn);
 const CHEQUE_GROUP_IN_STAGGER = 8;
-const CHEQUE_GROUP_FLY_START =
-  CHEQUE_GROUP_IN_START + CHEQUE_GROUP_IN_STAGGER * 2 + 30;
+const CHEQUE_GROUP_FLY_START = inv(BEATS.invChequeGroupFly);
 const CHEQUE_GROUP_FLY_STAGGER = 7;
-const CHEQUE_HIT_2 = CHEQUE_GROUP_FLY_START + CHEQUE_FLY_DURATION;
-const CHEQUE_HIT_3 =
-  CHEQUE_GROUP_FLY_START + CHEQUE_GROUP_FLY_STAGGER + CHEQUE_FLY_DURATION;
-const CHEQUE_HIT_4 =
-  CHEQUE_GROUP_FLY_START +
-  CHEQUE_GROUP_FLY_STAGGER * 2 +
-  CHEQUE_FLY_DURATION;
+const CHEQUE_HIT_2 = inv(BEATS.invChequeHits);
+const CHEQUE_HIT_3 = CHEQUE_HIT_2 + CHEQUE_GROUP_FLY_STAGGER;
+const CHEQUE_HIT_4 = CHEQUE_HIT_2 + CHEQUE_GROUP_FLY_STAGGER * 2;
 
 const CHEQUE_HITS = [CHEQUE_HIT_1, CHEQUE_HIT_2, CHEQUE_HIT_3, CHEQUE_HIT_4];
 
-const MIXED_TEXT_START = CHEQUE_HIT_4 + 76;
-const BAR_RESTORE_START = MIXED_TEXT_START + 60;
+const MIXED_TEXT_START = inv(BEATS.invMixedPurposeText);
+const BAR_RESTORE_START = inv(BEATS.invBarRestore);
 
 const REDRAW_BAR_CENTER_X = LAYOUT.rightLoanX + REDRAW_SLIDE_DISTANCE;
 const REDRAW_BAR_LEFT = REDRAW_BAR_CENTER_X - LAYOUT.barWidth / 2;
 
 const SPLIT_OFFSET_X = -700;
 const PRIVATE_LOAN_CENTER_X = REDRAW_BAR_CENTER_X + SPLIT_OFFSET_X;
-const SPLIT_START = BAR_RESTORE_START + 60;
+const SPLIT_START = inv(BEATS.invLoanSplit);
 const SPLIT_DURATION = 40;
+// Sits directly over the top "REDRAW" badge (HomeIntro: rightLoanX, CENTER_Y - 5).
+const SPLIT_BADGE_X = LAYOUT.rightLoanX;
+const SPLIT_BADGE_Y = 205;
+const SPLIT_BADGE_START = SPLIT_START + 30;
 
-const PRIVATE_CHEQUE_IN_START = SPLIT_START + SPLIT_DURATION + 100;
+const PRIVATE_CHEQUE_IN_START = inv(BEATS.invPrivateChequeIn);
 const PRIVATE_CHEQUE_IN_STAGGER = 8;
-const PRIVATE_CHEQUE_FLY_START =
-  PRIVATE_CHEQUE_IN_START + PRIVATE_CHEQUE_IN_STAGGER * 2 + 30;
+const PRIVATE_CHEQUE_FLY_START = inv(BEATS.invPrivateChequeFly);
 const PRIVATE_CHEQUE_FLY_STAGGER = 7;
-const PRIVATE_CHEQUE_HIT_1 = PRIVATE_CHEQUE_FLY_START + CHEQUE_FLY_DURATION;
-const PRIVATE_CHEQUE_HIT_2 =
-  PRIVATE_CHEQUE_FLY_START + PRIVATE_CHEQUE_FLY_STAGGER + CHEQUE_FLY_DURATION;
+const PRIVATE_CHEQUE_HIT_1 = inv(BEATS.invPrivateChequeHits);
+const PRIVATE_CHEQUE_HIT_2 = PRIVATE_CHEQUE_HIT_1 + PRIVATE_CHEQUE_FLY_STAGGER;
 const PRIVATE_CHEQUE_HIT_3 =
-  PRIVATE_CHEQUE_FLY_START +
-  PRIVATE_CHEQUE_FLY_STAGGER * 2 +
-  CHEQUE_FLY_DURATION;
+  PRIVATE_CHEQUE_HIT_1 + PRIVATE_CHEQUE_FLY_STAGGER * 2;
 const PRIVATE_CHEQUE_HITS = [
   PRIVATE_CHEQUE_HIT_1,
   PRIVATE_CHEQUE_HIT_2,
@@ -238,7 +257,8 @@ const CHEQUES = [
   },
 ];
 
-export const INVESTMENT_PROPERTY_DURATION = PRIVATE_CHEQUE_HIT_3 + 90;
+export const INVESTMENT_PROPERTY_DURATION =
+  BEATS.closingStart - BEATS.invStart;
 
 export const Scene04_InvestmentProperty: React.FC = () => {
   const localFrame = useCurrentFrame();
@@ -330,7 +350,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
     (LAYOUT.baselineY - LAYOUT.offsetHeight / 2 - orangeCenterY) * splitProgress -
     privateArc;
 
-  const privateLoanLabelStart = SPLIT_START + SPLIT_DURATION - 6;
+  const privateLoanLabelStart = inv(BEATS.invPrivateLoanLabel);
 
   const privateLoanLabelPop = spring({
     frame: localFrame - privateLoanLabelStart,
@@ -388,6 +408,34 @@ export const Scene04_InvestmentProperty: React.FC = () => {
       easing: Easing.inOut(Easing.cubic),
     },
   );
+
+  const investmentDrain = interpolate(
+    localFrame,
+    [SOLD_LOAN_HIT, SOLD_LOAN_HIT + SOLD_INVESTMENT_CLEAR_FRAMES],
+    [1, 0],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.in(Easing.cubic),
+    },
+  );
+
+  const investmentRefill = interpolate(
+    localFrame,
+    [BAR_RESTORE_START, BAR_RESTORE_START + SOLD_INVESTMENT_REFILL_FRAMES],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    },
+  );
+
+  const soldInvestmentScale =
+    localFrame >= BAR_RESTORE_START ? investmentRefill : investmentDrain;
+
+  const investmentLabelFade =
+    localFrame >= BAR_RESTORE_START ? investmentRefill : investmentDrain;
 
   const houseBlurIn = interpolate(
     localFrame,
@@ -457,7 +505,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         arrowFadeFrame={ARROW_FADE_SCENE}
         offsetCollapseStart={COLLAPSE_SCENE_START}
         offsetCollapseEnd={COLLAPSE_SCENE_END}
-        offsetFadeFrame={TIMING.offsetCollapseEnd - 12}
+        offsetFadeFrame={COLLAPSE_SCENE_END - 12}
         newHomeExitFrame={localFrame}
         newHomeExitStart={HOUSE_EXIT_LOCAL}
         loanSlideOffset={extraLoanSlideX}
@@ -466,6 +514,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         redrawSplitProgress={splitProgress}
         redrawSplitOffsetX={SPLIT_OFFSET_X}
         redrawPrivateBarScale={privateBarScale}
+        redrawInvestmentBarScale={soldInvestmentScale}
         dividerFade={dividerFade}
         reverseCar={{
           frame: localFrame,
@@ -546,6 +595,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
             left: privateLabelX,
             top: privateLabelY,
             translate: "-50% -50%",
+            opacity: investmentLabelFade,
           }}
         >
           <DoodleAmount
@@ -645,7 +695,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         >
           <DoodleAmount
             text="800k"
-            startFrame={AMOUNT_600_START}
+            startFrame={AMOUNT_800_START}
             color="#FFFFFF"
             fontSize={38}
             drawFrames={AMOUNT_DRAW_FRAMES}
@@ -662,7 +712,7 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         >
           <DoodleAmount
             text="200k"
-            startFrame={AMOUNT_150_START}
+            startFrame={AMOUNT_200_START}
             color="#FFFFFF"
             fontSize={38}
             drawFrames={AMOUNT_DRAW_FRAMES}
@@ -683,12 +733,20 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         >
           <DoodleAmount
             text="600k"
-            startFrame={AMOUNT_450_START}
+            startFrame={AMOUNT_600_START}
             color="#FFFFFF"
             fontSize={38}
             drawFrames={AMOUNT_DRAW_FRAMES}
           />
         </div>
+      </CameraRig>
+
+      <CameraRig customFrame={cameraFrame}>
+        <SplitLoanBadge
+          startFrame={SPLIT_BADGE_START}
+          centerX={SPLIT_BADGE_X}
+          centerY={SPLIT_BADGE_Y}
+        />
       </CameraRig>
 
       <AbsoluteFill
@@ -792,11 +850,23 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         />
       </CameraRig>
 
+      <CameraRig customFrame={cameraFrame}>
+        <SoldInvestmentSequence
+          houseFrame={SOLD_HOUSE_FRAME}
+          signFrame={SOLD_SIGN_FRAME}
+          chequesFrame={SOLD_CHEQUES_FRAME}
+          walletFrame={SOLD_WALLET_FRAME}
+          payoffFrame={SOLD_PAYOFF_FRAME}
+          walletHit1Frame={SOLD_WALLET_HIT_1}
+          walletHit2Frame={SOLD_WALLET_HIT_2}
+          loanHitFrame={SOLD_LOAN_HIT}
+          exitFrame={SOLD_EXIT_FRAME}
+          loanTarget={{ x: REDRAW_BAR_CENTER_X, y: 560 }}
+        />
+      </CameraRig>
+
       <Sequence from={REVERSE_CAR_START} durationInFrames={REVERSE_CAR_END - REVERSE_CAR_START}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
-      </Sequence>
-      <Sequence from={BADGE_IMPACT} durationInFrames={30}>
-        <Audio src={staticFile("sfx/metal-impact.wav")} volume={0.34} />
       </Sequence>
       <Sequence from={FOR_LEASE_FRAME} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
@@ -957,6 +1027,9 @@ export const Scene04_InvestmentProperty: React.FC = () => {
       <Sequence from={SPLIT_START} durationInFrames={45}>
         <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
       </Sequence>
+      <Sequence from={SPLIT_BADGE_START + 6} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
+      </Sequence>
       <Sequence from={PRIVATE_CHEQUE_IN_START} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.18} />
       </Sequence>
@@ -994,6 +1067,36 @@ export const Scene04_InvestmentProperty: React.FC = () => {
         <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
       </Sequence>
       <Sequence from={PRIVATE_CHEQUE_HIT_3} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={SOLD_HOUSE_FRAME} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={SOLD_SIGN_FRAME} durationInFrames={30}>
+        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={SOLD_SIGN_FRAME + 8} durationInFrames={24}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.26} />
+      </Sequence>
+      <Sequence from={SOLD_CHEQUES_FRAME} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={SOLD_WALLET_FRAME} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={SOLD_PAYOFF_FRAME} durationInFrames={40}>
+        <Audio src={staticFile("sfx/small-whoosh.wav")} volume={0.2} />
+      </Sequence>
+      <Sequence from={SOLD_WALLET_HIT_1} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={SOLD_WALLET_HIT_2} durationInFrames={20}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
+      </Sequence>
+      <Sequence from={SOLD_LOAN_HIT} durationInFrames={24}>
+        <Audio src={staticFile("sfx/pop.wav")} volume={0.3} />
+      </Sequence>
+      <Sequence from={SOLD_EXIT_FRAME} durationInFrames={20}>
         <Audio src={staticFile("sfx/pop.wav")} volume={0.22} />
       </Sequence>
     </AbsoluteFill>

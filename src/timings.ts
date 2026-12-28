@@ -118,7 +118,6 @@ const RAW_BEATS = {
   hookTaxPrincipal: s(123.5), // "$800,000" principal writes
   hookTaxRate: s(128), // "× 6% annual interest" writes
   hookTaxResult: s(130), // "= $48,000" result pops
-  hookTaxCircle: s(131), // hand-drawn circle around the result
   hookZoomRight: s(135), // camera pans to the redraw side
   hookMeasureBracket: s(147), // measurement bracket draws on the redraw bar
   hookPrivateNote: s(150), // "private use (not deductible)" note writes
@@ -127,73 +126,90 @@ const RAW_BEATS = {
   hookRedrawTaxPrincipal: s(157.5), // "$600,000" principal writes
   hookRedrawTaxRate: s(161.8), // "× 6%" writes
   hookRedrawTaxResult: s(165), // "= $36,000" result pops
-  hookRedrawTaxCircle: s(166), // circle around the redraw result
   hookZoomBoth: s(170.5), // camera zooms out to show both sides
-  hookCircleLeft: s(172), // circle drawn around the left result
   hookCircleRight: s(172.8), // circle drawn around the right result
   hookBonus: s(173.5), // "+$12,000 tax deduction with offset" bonus pops
+  hookTaxHighlight: s(186.5), // both "Tax Deductible Interest" titles highlight yellow left->right
+  hookTaxCircle: s (189), // yellow circle drawn around the $48,000 result
+  // hookRedrawTaxCircle: s(189), // circle around the redraw result
+  hookOverlayIn: s(191), // frosted comparison overlay fades in over the diagram
+  hookOverlayHome: s(191.8), // "HOME" house springs in on the left of the overlay
+  hookOverlayInvestment: s(193), // "INVESTMENT" house springs in on the right (0.8s later)
+  hookOverlayArrow: s(192.3), // arrow springs in, pointing to the investment house
+  hookOverlayOut: s(200), // frosted comparison overlay fades out as the rewind begins
 
   // ─────────────────────── Scene 3b — Rewind ────────────────────────────
   rewindStart: s(200), // VHS rewind overlay kicks in; footage scrolls backward
-  rewindFadeOut: s(200), // rewind overlay fades out to the replayed frame
 
   // ──────────────────── Scene 4 — Investment Property ───────────────────
-  invStart: s(205), // top-down car drives in; scene opens
-  invStampSlam: s(0), // "INVESTMENT" stamp slams onto the home
-  invForLease: s(0), // "FOR LEASE" sign pops on the home
-  invMergeStart: s(0), // merged house starts its transition
-  invOffsetCollapse: s(0), // offset bar collapses/fades away
-  invHomeExit: s(0), // the house shrinks and exits
-  invBarSlide: s(0), // loan bar slides toward the left
-  invLeftTaxWrite: s(0), // "Tax Deductible Interest" title writes (left)
-  invLeftTaxUnderline: s(0), // underline sweeps under the title
-  invLeftTaxPrincipal: s(0), // principal value writes
-  invLeftTaxRate: s(0), // "× 6%" writes
-  invLeftTaxResult: s(0), // result value pops
-  invLeftTaxCircle: s(0), // circle drawn around the left result
-  invBracket: s(0), // measurement bracket draws on the redraw bar
-  invIncomeNote: s(0), // "income producing (tax deductible)" note writes
-  invRedrawSlide: s(0), // redraw bar slides to the right
-  invRightTaxWrite: s(0), // redraw tax title writes (right)
-  invRightTaxUnderline: s(0), // underline sweeps on the right
-  invRightTaxPrincipal: s(0), // principal value writes
-  invRightTaxRate: s(0), // "× 6%" writes
-  invRightTaxResult: s(0), // result value pops
-  invRightTaxCircle: s(0), // circle around the right result
-  invHouse1: s(0), // private-use house pops in
-  invHouse1Badge: s(0), // "Private" badge drops on it
-  invBathIcon: s(0), // bathtub icon pops over the house
-  invCarIcon: s(0), // car icon pops
-  invBeachIcon: s(0), // beach icon pops
-  invHouse2: s(0), // income-producing house pops in
+  invStart: s(204), // top-down car drives in; scene opens
+  invStampSlam: s(211), // "INVESTMENT" stamp slams onto the home
+  invForLease: s(211.5), // "FOR LEASE" sign pops on the home
+  invMergeStart: s(214), // merged house starts its transition
+  invOffsetCollapse: s(215.5), // offset bar collapses/fades away
+  invAmount800: s(217), // "$800k" written on the consolidated loan
+  invAmount200: s(217.8), // "$200k" written on the redraw top
+  invAmount600: s(218.6), // "$600k" written on the redraw base
+  invHomeExit: s(219.5), // the house shrinks and exits
+  invBarSlide: s(219.5), // loan bar slides toward the left
+  invLeftTaxWrite: s(221), // "Tax Deductible Interest" title writes (left)
+  invLeftTaxUnderline: s(222), // underline sweeps under the title
+  invLeftTaxPrincipal: s(228), // principal value writes
+  invLeftTaxRate: s(228.9), // "× 6%" writes
+  invLeftTaxResult: s(233), // result value pops
+  invLeftTaxCircle: s(233), // circle drawn around the left result
+  invBracket: s(241.6), // measurement bracket draws on the redraw bar
+  invIncomeNote: s(242.8), // "investment use (tax deductible)" note writes
+  invRedrawSlide: s(247.5), // redraw bar slides to the right
+  invRightTaxWrite: s(249), // redraw tax title writes (right)
+  invRightTaxUnderline: s(250), // underline sweeps on the right
+  invRightTaxPrincipal: s(251.2), // principal value writes
+  invRightTaxRate: s(252.4), // "× 6%" writes
+  invRightTaxResult: s(254.6), // result value pops
+  invRightTaxCircle: s(256), // circle around the right result
+  invHouse1: s(261), // private-use house pops in
+  invHouse1Badge: s(261.5), // "Private" badge drops on it
+  invHouse2: s(263), // income-producing house pops in
   invHouse2Badge: s(0), // "Income Producing" badge drops
+  invBathIcon: s(280), // bathtub icon pops over the house
+  invBeachIcon: s(281.6), // beach icon pops
+  invCarIcon: s(5000), // car icon pops
   invForLease2: s(0), // "FOR LEASE" sign pops on it
-  invBusinessIcon: s(0), // business icon pops
-  invSharesIcon: s(0), // shares icon pops
-  invHousesExit: s(0), // both houses + icons exit
-  invRedrawZoom: s(0), // camera zooms onto the redraw bar
-  invPrivateLabel: s(0), // "Private" handwriting draws on the bar
-  invInvestmentLabel: s(0), // "Investment" handwriting draws
-  invChequeIn: s(0), // first cheque appears
-  invChequeFly: s(0), // first cheque flies into the loan
-  invChequeHit1: s(0), // first cheque hits; loan ticks down
-  invChequeGroupIn: s(0), // a group of cheques appears
-  invChequeGroupFly: s(0), // cheque group flies in
-  invChequeHits: s(0), // remaining cheques hit; balance drops
-  invMixedPurposeText: s(0), // "Mixed Purpose Loan" text appears
-  invBarRestore: s(0), // loan bar restores to full
-  invLoanSplit: s(0), // loan splits into private + investment portions
-  invPrivateLoanLabel: s(0), // "ACTIVE LOAN $200k" label pops
-  invPrivateChequeIn: s(0), // private cheques appear
-  invPrivateChequeFly: s(0), // private cheques fly in
-  invPrivateChequeHits: s(0), // private cheques hit; private loan shrinks
+  invBusinessIcon: s(286.5), // business icon pops
+  invSharesIcon: s(288), // shares icon pops
+  invRedrawZoom: s(289.5), // camera zooms onto the redraw bar
+  invHousesExit: s(289.9), // both houses + icons exit
+  invPrivateLabel: s(292), // "Private" handwriting draws on the bar
+  invInvestmentLabel: s(292.8), // "Investment" handwriting draws
+  invChequeIn: s(295), // first cheque appears
+  invChequeFly: s(303), // first cheque flies into the loan
+  invChequeHit1: s(303.9), // first cheque hits; loan ticks down
+  invChequeGroupIn: s(306), // a group of cheques appears
+  invChequeGroupFly: s(311), // cheque group flies in
+  invChequeHits: s(311.8), // remaining cheques hit; balance drops
+  invSoldHouse: s(313.5), // investment-badged house pops in (near the cheque area)
+  invSoldSign: s(315.5), // bigger red SOLD sign drops onto the house
+  invSoldCheques: s(319), // 3 cheques pop in above the house (1s after the sign)
+  invSoldWallet: s(321), // wallet pops in (1s after the cheques)
+  invSoldPayoff: s(324), // 2 cheques fly to the wallet; the third flies to the loan
+  invSoldWalletHit1: s(324.6), // first cheque lands in the wallet (pulse bounce)
+  invSoldWalletHit2: s(324.9), // second cheque lands in the wallet (pulse bounce)
+  invSoldLoanHit: s(325.8), // third cheque hits the loan; investment portion clears
+  invSoldExit: s(330), // house + wallet pop out
+  invMixedPurposeText: s(5000), // "Mixed Purpose Loan" text appears
+  invBarRestore: s(331), // loan bar restores to full
+  invLoanSplit: s(333.2), // loan splits into private + investment portions
+  invPrivateLoanLabel: s(334), // "ACTIVE LOAN $200k" label pops
+  invPrivateChequeIn: s(342), // private cheques appear
+  invPrivateChequeFly: s(351), // private cheques fly in
+  invPrivateChequeHits: s(352), // private cheques hit; private loan shrinks
 
   // ───────────────────── Scene 5 — Closing Scene ────────────────────────
-  closingStart: s(0), // canvas appears; "Purpose dictates Deductibility." pops
-  closingSubtext: s(0), // supporting subtext fades in
-  closingAtoReference: s(0), // "(ATO TR 2000/2)" reference fades in
-  closingCityOutro: s(0), // card fades out; Melbourne city roll fades in
-  closingHold: s(0), // final city roll holds to the last frame
+  closingStart: s(360.3), // canvas appears; "Purpose dictates Deductibility." pops
+  closingSubtext: s(365), // supporting subtext fades in
+  closingAtoReference: s(368.5), // "(ATO TR 2000/2)" reference fades in
+  closingCityOutro: s(370), // card fades out; Melbourne city roll fades in
+  closingHold: s(382), // final city roll holds to the last frame
 } as const;
 
 // ── "+20s" zero quirk (see header) ──────────────────────────────────────────
